@@ -1,0 +1,530 @@
+import os
+import uuid
+from datetime import datetime, timezone
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI, Request, Depends, Form, HTTPException
+from fastapi.responses import HTMLResponse, RedirectResponse, JSONResponse, Response
+from fastapi.staticfiles import StaticFiles
+from fastapi.templating import Jinja2Templates
+from sqlalchemy.orm import Session
+from sqlalchemy import func, desc
+import bcrypt
+from itsdangerous import URLSafeSerializer
+from dotenv import load_dotenv
+
+load_dotenv(os.path.join(os.path.dirname(__file__), "..", ".env"))
+
+from database import Base, engine, SessionLocal, get_db
+from models import User, DeliveryPlatform, DeliveryOrder, OrderItem, MenuItem, Subscriber
+from notifications import notify_new_signup, notify_subscription
+from blog_articles import ARTICLES as BLOG_ARTICLES
+from billing import (
+    PLANS, is_stripe_configured, is_trial_active, is_subscription_active,
+    get_trial_days_remaining, check_trial_limit, create_checkout_session,
+    create_portal_session, handle_webhook_event, STRIPE_PUBLISHABLE_KEY, TRIAL_DAYS,
+)
+from datetime import timedelta
+
+Base.metadata.create_all(bind=engine)
+
+SECRET_KEY = os.getenv("SECRET_KEY", "deliverymargin-dev-secret-key-change-in-prod")
+serializer = URLSafeSerializer(SECRET_KEY)
+
+PLATFORM_PRESETS = {
+    "doordash": {"display_name": "DoorDash", "commission_pct": 25.0, "payment_processing_pct": 2.9, "tablet_fee_monthly": 24},
+    "ubereats": {"display_name": "Uber Eats", "commission_pct": 25.0, "payment_processing_pct": 0, "tablet_fee_monthly": 0},
+    "grubhub": {"display_name": "Grubhub", "commission_pct": 20.0, "payment_processing_pct": 2.9, "tablet_fee_monthly": 0},
+    "custom": {"display_name": "Other Platform", "commission_pct": 20.0, "payment_processing_pct": 2.9, "tablet_fee_monthly": 0},
+}
+
+
+@asynccontextmanager
+async def lifespan(a):
+    yield
+
+app = FastAPI(title="DeliveryMargin", lifespan=lifespan)
+
+@app.middleware("http")
+async def security_headers(request, call_next):
+    response = await call_next(request)
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
+    path = request.url.path
+    if path.startswith("/static/"):
+        response.headers["Cache-Control"] = "public, max-age=2592000, immutable"
+    elif path in ("/sitemap.xml", "/feed.xml", "/robots.txt"):
+        response.headers["Cache-Control"] = "public, max-age=3600"
+    return response
+
+app.mount("/static", StaticFiles(directory=os.path.join(os.path.dirname(__file__), "static")), name="static")
+templates = Jinja2Templates(directory=os.path.join(os.path.dirname(__file__), "templates"))
+templates.env.globals["ga_id"] = os.environ.get("GA_MEASUREMENT_ID", "")
+
+
+def get_current_user(request: Request, db: Session):
+    token = request.cookies.get("session_token")
+    if not token:
+        return None
+    try:
+        data = serializer.loads(token)
+        user = db.query(User).filter(User.id == data["user_id"]).first()
+        return user
+    except Exception:
+        return None
+
+
+@app.exception_handler(404)
+async def custom_404(request: Request, exc):
+    return templates.TemplateResponse("404.html", {"request": request, "app_name": "DeliveryMargin"}, status_code=404)
+
+
+# --- RSS Feed ---
+@app.get("/feed.xml", include_in_schema=False)
+async def rss_feed():
+    base = os.environ.get("BASE_URL", "https://deliverymargin-production.up.railway.app")
+    items = ""
+    for a in BLOG_ARTICLES:
+        items += f"<item><title>{a['title']}</title><link>{base}/blog/{a['slug']}</link><description>{a.get('description','')}</description><pubDate>{a['date']}</pubDate></item>"
+    xml = f"""<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>DeliveryMargin Blog</title><link>{base}/blog</link><description>Tips on delivery profitability, commission optimization, and restaurant margins.</description>{items}</channel></rss>"""
+    return Response(content=xml, media_type="application/rss+xml")
+
+
+# --- Static files ---
+@app.get("/robots.txt", include_in_schema=False)
+async def robots_txt():
+    base = os.environ.get("BASE_URL", "https://deliverymargin-production.up.railway.app")
+    content = f"User-agent: *\nAllow: /\nSitemap: {base}/sitemap.xml"
+    return Response(content=content, media_type="text/plain")
+
+
+@app.get("/sitemap.xml", include_in_schema=False)
+async def sitemap():
+    base = os.environ.get("BASE_URL", "https://deliverymargin-production.up.railway.app")
+    urls = [
+        f"<url><loc>{base}/landing</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>",
+        f"<url><loc>{base}/blog</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>",
+    ]
+    for a in BLOG_ARTICLES:
+        urls.append(f"<url><loc>{base}/blog/{a['slug']}</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>")
+    xml = f"""<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{''.join(urls)}</urlset>"""
+    return Response(content=xml, media_type="application/xml")
+
+
+# --- Landing ---
+@app.get("/", include_in_schema=False)
+async def root():
+    return RedirectResponse("/landing")
+
+
+@app.get("/landing", response_class=HTMLResponse)
+async def landing(request: Request):
+    return templates.TemplateResponse("landing.html", {"request": request, "plans": PLANS})
+
+
+@app.post("/subscribe-email")
+async def subscribe_email(request: Request, email: str = Form(...), db: Session = Depends(get_db)):
+    existing = db.query(Subscriber).filter(Subscriber.email == email).first()
+    if not existing:
+        sub = Subscriber(email=email, source="landing")
+        db.add(sub)
+        db.commit()
+    return RedirectResponse("/landing?subscribed=1", status_code=303)
+
+
+# --- Auth ---
+@app.get("/register", response_class=HTMLResponse)
+async def register_page(request: Request):
+    return templates.TemplateResponse("register.html", {"request": request})
+
+
+@app.post("/register")
+async def register(request: Request, email: str = Form(...), password: str = Form(...), restaurant_name: str = Form(""), db: Session = Depends(get_db)):
+    if db.query(User).filter(User.email == email).first():
+        return templates.TemplateResponse("register.html", {"request": request, "error": "Email already registered"})
+    hashed = bcrypt.hashpw(password.encode(), bcrypt.gensalt()).decode()
+    user = User(
+        email=email,
+        password_hash=hashed,
+        restaurant_name=restaurant_name,
+        trial_ends_at=datetime.now(timezone.utc) + timedelta(days=TRIAL_DAYS),
+    )
+    db.add(user)
+    db.commit()
+    notify_new_signup(email, restaurant_name, "DeliveryMargin")
+    token = serializer.dumps({"user_id": user.id})
+    resp = RedirectResponse("/dashboard", status_code=303)
+    resp.set_cookie("session_token", token, httponly=True, samesite="lax", max_age=86400 * 30)
+    return resp
+
+
+@app.get("/login", response_class=HTMLResponse)
+async def login_page(request: Request):
+    return templates.TemplateResponse("login.html", {"request": request})
+
+
+@app.post("/login")
+async def login(request: Request, email: str = Form(...), password: str = Form(...), db: Session = Depends(get_db)):
+    user = db.query(User).filter(User.email == email).first()
+    if not user or not bcrypt.checkpw(password.encode(), user.password_hash.encode()):
+        return templates.TemplateResponse("login.html", {"request": request, "error": "Invalid email or password"})
+    token = serializer.dumps({"user_id": user.id})
+    resp = RedirectResponse("/dashboard", status_code=303)
+    resp.set_cookie("session_token", token, httponly=True, samesite="lax", max_age=86400 * 30)
+    return resp
+
+
+@app.get("/logout")
+async def logout():
+    resp = RedirectResponse("/landing")
+    resp.delete_cookie("session_token")
+    return resp
+
+
+# --- Dashboard ---
+@app.get("/dashboard", response_class=HTMLResponse)
+async def dashboard(request: Request, db: Session = Depends(get_db)):
+    user = get_current_user(request, db)
+    if not user:
+        return RedirectResponse("/login")
+
+    platforms = db.query(DeliveryPlatform).filter(DeliveryPlatform.user_id == user.id).all()
+    orders = db.query(DeliveryOrder).filter(DeliveryOrder.user_id == user.id).order_by(desc(DeliveryOrder.created_at)).limit(50).all()
+
+    total_revenue = sum(o.subtotal for o in orders)
+    total_fees = sum(o.commission + o.delivery_fee + o.marketing_fee + o.processing_fee + o.other_fees for o in orders)
+    total_costs = sum(o.food_cost + o.labor_cost + o.packaging_cost for o in orders)
+    total_profit = sum(o.true_profit for o in orders)
+    order_count = len(orders)
+    avg_margin = (total_profit / total_revenue * 100) if total_revenue > 0 else 0
+    avg_order_value = total_revenue / order_count if order_count > 0 else 0
+    fee_pct = (total_fees / total_revenue * 100) if total_revenue > 0 else 0
+
+    platform_stats = []
+    for p in platforms:
+        p_orders = [o for o in orders if o.platform_id == p.id]
+        p_revenue = sum(o.subtotal for o in p_orders)
+        p_profit = sum(o.true_profit for o in p_orders)
+        p_margin = (p_profit / p_revenue * 100) if p_revenue > 0 else 0
+        platform_stats.append({
+            "name": p.display_name or p.name,
+            "orders": len(p_orders),
+            "revenue": p_revenue,
+            "profit": p_profit,
+            "margin": p_margin,
+        })
+
+    return templates.TemplateResponse("dashboard.html", {
+        "request": request,
+        "user": user,
+        "platforms": platforms,
+        "orders": orders,
+        "total_revenue": total_revenue,
+        "total_fees": total_fees,
+        "total_costs": total_costs,
+        "total_profit": total_profit,
+        "order_count": order_count,
+        "avg_margin": avg_margin,
+        "avg_order_value": avg_order_value,
+        "fee_pct": fee_pct,
+        "platform_stats": platform_stats,
+        "trial_days": get_trial_days_remaining(user),
+        "is_trial": user.plan == "trial",
+        "is_active": is_subscription_active(user),
+    })
+
+
+# --- Platforms ---
+@app.get("/platforms", response_class=HTMLResponse)
+async def platforms_page(request: Request, db: Session = Depends(get_db)):
+    user = get_current_user(request, db)
+    if not user:
+        return RedirectResponse("/login")
+    platforms = db.query(DeliveryPlatform).filter(DeliveryPlatform.user_id == user.id).all()
+    return templates.TemplateResponse("platforms.html", {
+        "request": request, "user": user, "platforms": platforms,
+        "presets": PLATFORM_PRESETS, "is_active": is_subscription_active(user),
+    })
+
+
+@app.post("/platforms/add")
+async def add_platform(
+    request: Request,
+    platform_type: str = Form(...),
+    display_name: str = Form(""),
+    commission_pct: float = Form(25.0),
+    marketing_fee_pct: float = Form(0),
+    payment_processing_pct: float = Form(2.9),
+    tablet_fee_monthly: float = Form(0),
+    db: Session = Depends(get_db),
+):
+    user = get_current_user(request, db)
+    if not user:
+        return RedirectResponse("/login")
+
+    limit = check_trial_limit(user, db, "platform")
+    if not limit["allowed"]:
+        return RedirectResponse(f"/platforms?error={limit['message']}", status_code=303)
+
+    preset = PLATFORM_PRESETS.get(platform_type, PLATFORM_PRESETS["custom"])
+    p = DeliveryPlatform(
+        user_id=user.id,
+        name=platform_type,
+        display_name=display_name or preset["display_name"],
+        commission_pct=commission_pct,
+        marketing_fee_pct=marketing_fee_pct,
+        payment_processing_pct=payment_processing_pct,
+        tablet_fee_monthly=tablet_fee_monthly,
+    )
+    db.add(p)
+    db.commit()
+    return RedirectResponse("/platforms", status_code=303)
+
+
+# --- Orders ---
+@app.get("/orders", response_class=HTMLResponse)
+async def orders_page(request: Request, db: Session = Depends(get_db)):
+    user = get_current_user(request, db)
+    if not user:
+        return RedirectResponse("/login")
+    orders = db.query(DeliveryOrder).filter(DeliveryOrder.user_id == user.id).order_by(desc(DeliveryOrder.created_at)).all()
+    platforms = db.query(DeliveryPlatform).filter(DeliveryPlatform.user_id == user.id).all()
+    return templates.TemplateResponse("orders.html", {
+        "request": request, "user": user, "orders": orders, "platforms": platforms,
+        "is_active": is_subscription_active(user),
+    })
+
+
+@app.post("/orders/add")
+async def add_order(
+    request: Request,
+    platform_id: int = Form(...),
+    order_date: str = Form(""),
+    order_number: str = Form(""),
+    subtotal: float = Form(0),
+    tip: float = Form(0),
+    food_cost: float = Form(0),
+    labor_cost: float = Form(0),
+    packaging_cost: float = Form(0.50),
+    notes: str = Form(""),
+    db: Session = Depends(get_db),
+):
+    user = get_current_user(request, db)
+    if not user:
+        return RedirectResponse("/login")
+
+    limit = check_trial_limit(user, db, "order")
+    if not limit["allowed"]:
+        return RedirectResponse(f"/orders?error={limit['message']}", status_code=303)
+
+    platform = db.query(DeliveryPlatform).filter(
+        DeliveryPlatform.id == platform_id, DeliveryPlatform.user_id == user.id
+    ).first()
+    if not platform:
+        return RedirectResponse("/orders?error=Platform+not+found", status_code=303)
+
+    commission = subtotal * (platform.commission_pct / 100)
+    marketing_fee = subtotal * (platform.marketing_fee_pct / 100)
+    processing_fee = subtotal * (platform.payment_processing_pct / 100)
+    total_fees = commission + marketing_fee + processing_fee
+    net_payout = subtotal - total_fees + tip
+    true_profit = net_payout - food_cost - labor_cost - packaging_cost
+    margin_pct = (true_profit / subtotal * 100) if subtotal > 0 else 0
+
+    order = DeliveryOrder(
+        user_id=user.id,
+        platform_id=platform_id,
+        order_date=order_date or datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+        order_number=order_number,
+        subtotal=subtotal,
+        commission=commission,
+        marketing_fee=marketing_fee,
+        processing_fee=processing_fee,
+        delivery_fee=0,
+        other_fees=0,
+        tip=tip,
+        net_payout=net_payout,
+        food_cost=food_cost,
+        labor_cost=labor_cost,
+        packaging_cost=packaging_cost,
+        true_profit=true_profit,
+        margin_pct=margin_pct,
+        notes=notes,
+    )
+    db.add(order)
+    db.commit()
+    return RedirectResponse("/orders", status_code=303)
+
+
+# --- Menu Items ---
+@app.get("/menu", response_class=HTMLResponse)
+async def menu_page(request: Request, db: Session = Depends(get_db)):
+    user = get_current_user(request, db)
+    if not user:
+        return RedirectResponse("/login")
+    items = db.query(MenuItem).filter(MenuItem.user_id == user.id).all()
+    platforms = db.query(DeliveryPlatform).filter(DeliveryPlatform.user_id == user.id).all()
+    avg_commission = sum(p.commission_pct for p in platforms) / len(platforms) if platforms else 25.0
+
+    menu_analysis = []
+    for item in items:
+        delivery_revenue = item.delivery_price * (1 - avg_commission / 100)
+        delivery_cost = item.food_cost + item.packaging_cost
+        delivery_profit = delivery_revenue - delivery_cost
+        delivery_margin = (delivery_profit / item.delivery_price * 100) if item.delivery_price > 0 else 0
+        dinein_profit = item.dine_in_price - item.food_cost
+        dinein_margin = (dinein_profit / item.dine_in_price * 100) if item.dine_in_price > 0 else 0
+        menu_analysis.append({
+            "item": item,
+            "delivery_profit": delivery_profit,
+            "delivery_margin": delivery_margin,
+            "dinein_profit": dinein_profit,
+            "dinein_margin": dinein_margin,
+            "profitable": delivery_profit > 0,
+            "suggested_price": round(item.food_cost / 0.25, 2) if item.food_cost > 0 else 0,
+        })
+
+    return templates.TemplateResponse("menu.html", {
+        "request": request, "user": user, "menu_analysis": menu_analysis,
+        "avg_commission": avg_commission, "is_active": is_subscription_active(user),
+    })
+
+
+@app.post("/menu/add")
+async def add_menu_item(
+    request: Request,
+    name: str = Form(...),
+    category: str = Form("entree"),
+    dine_in_price: float = Form(0),
+    delivery_price: float = Form(0),
+    food_cost: float = Form(0),
+    packaging_cost: float = Form(0.50),
+    db: Session = Depends(get_db),
+):
+    user = get_current_user(request, db)
+    if not user:
+        return RedirectResponse("/login")
+
+    limit = check_trial_limit(user, db, "menu_item")
+    if not limit["allowed"]:
+        return RedirectResponse(f"/menu?error={limit['message']}", status_code=303)
+
+    item = MenuItem(
+        user_id=user.id, name=name, category=category,
+        dine_in_price=dine_in_price, delivery_price=delivery_price or dine_in_price,
+        food_cost=food_cost, packaging_cost=packaging_cost,
+    )
+    db.add(item)
+    db.commit()
+    return RedirectResponse("/menu", status_code=303)
+
+
+# --- Billing ---
+@app.get("/billing", response_class=HTMLResponse)
+async def billing_page(request: Request, db: Session = Depends(get_db)):
+    user = get_current_user(request, db)
+    if not user:
+        return RedirectResponse("/login")
+    return templates.TemplateResponse("billing.html", {
+        "request": request, "user": user, "plans": PLANS,
+        "stripe_configured": is_stripe_configured(),
+        "trial_days": get_trial_days_remaining(user),
+        "is_trial": user.plan == "trial",
+        "is_active": is_subscription_active(user),
+    })
+
+
+@app.post("/billing/checkout")
+async def billing_checkout(request: Request, plan: str = Form(...), db: Session = Depends(get_db)):
+    user = get_current_user(request, db)
+    if not user:
+        return RedirectResponse("/login")
+    url = create_checkout_session(user, plan, db)
+    if url:
+        return RedirectResponse(url, status_code=303)
+    return RedirectResponse("/billing?error=checkout_failed", status_code=303)
+
+
+@app.get("/billing/success", response_class=HTMLResponse)
+async def billing_success(request: Request, db: Session = Depends(get_db)):
+    user = get_current_user(request, db)
+    if not user:
+        return RedirectResponse("/login")
+    return templates.TemplateResponse("billing_success.html", {"request": request, "user": user})
+
+
+@app.post("/billing/portal")
+async def billing_portal(request: Request, db: Session = Depends(get_db)):
+    user = get_current_user(request, db)
+    if not user:
+        return RedirectResponse("/login")
+    url = create_portal_session(user)
+    if url:
+        return RedirectResponse(url, status_code=303)
+    return RedirectResponse("/billing", status_code=303)
+
+
+@app.post("/webhooks/stripe")
+async def stripe_webhook(request: Request, db: Session = Depends(get_db)):
+    payload = await request.body()
+    sig = request.headers.get("stripe-signature", "")
+    result = handle_webhook_event(payload, sig)
+
+    if "error" in result:
+        return JSONResponse({"error": result["error"]}, status_code=400)
+
+    if result["event_type"] == "checkout.session.completed":
+        user_id = result.get("user_id")
+        if user_id:
+            user = db.query(User).filter(User.id == user_id).first()
+            if user:
+                user.plan = result.get("plan", "starter")
+                user.stripe_customer_id = result.get("customer_id")
+                user.stripe_subscription_id = result.get("subscription_id")
+                user.subscription_status = "active"
+                db.commit()
+                notify_subscription(user.email, user.plan, "DeliveryMargin")
+
+    elif result["event_type"] in ("customer.subscription.updated", "customer.subscription.deleted"):
+        sub_id = result.get("subscription_id")
+        if sub_id:
+            user = db.query(User).filter(User.stripe_subscription_id == sub_id).first()
+            if user:
+                user.subscription_status = result.get("status", "cancelled")
+                if result.get("status") == "canceled":
+                    user.plan = "cancelled"
+                db.commit()
+
+    return JSONResponse({"status": "ok"})
+
+
+# --- Blog ---
+@app.get("/blog", response_class=HTMLResponse)
+async def blog_index(request: Request):
+    return templates.TemplateResponse("blog_index.html", {"request": request, "articles": BLOG_ARTICLES})
+
+
+@app.get("/blog/{slug}", response_class=HTMLResponse)
+async def blog_article(request: Request, slug: str):
+    article = next((a for a in BLOG_ARTICLES if a["slug"] == slug), None)
+    if not article:
+        raise HTTPException(status_code=404)
+    return templates.TemplateResponse("blog_base.html", {"request": request, "article": article})
+
+
+# --- Legal pages ---
+@app.get("/privacy", response_class=HTMLResponse)
+async def privacy(request: Request):
+    return templates.TemplateResponse("privacy.html", {"request": request})
+
+
+@app.get("/terms", response_class=HTMLResponse)
+async def terms(request: Request):
+    return templates.TemplateResponse("terms.html", {"request": request})
+
+
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run(app, host="0.0.0.0", port=int(os.getenv("PORT", "8007")))

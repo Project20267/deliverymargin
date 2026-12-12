@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — DeliveryMargin{% endblock %}
+{% block content %}
+<div class="mb-6 flex items-center justify-between">
+    <div>
+        <h1 class="text-2xl font-bold text-gray-900">Delivery Profit Dashboard</h1>
+        <p class="text-gray-500">{{ user.restaurant_name or user.email }}</p>
+    </div>
+    {% if is_trial %}
+    <div class="bg-amber-50 border border-amber-200 text-amber-800 px-4 py-2 rounded-lg text-sm">
+        Trial: <strong>{{ trial_days }} days left</strong> &middot; <a href="/billing" class="underline">Upgrade</a>
+    </div>
+    {% endif %}
+</div>
+
+<!-- KPI Cards -->
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+    <div class="bg-white rounded-xl p-5 shadow-sm">
+        <div class="text-sm text-gray-500 mb-1">Total Revenue</div>
+        <div class="text-2xl font-bold text-gray-900">${{ "%.2f"|format(total_revenue) }}</div>
+        <div class="text-xs text-gray-400">{{ order_count }} orders</div>
+    </div>
+    <div class="bg-white rounded-xl p-5 shadow-sm">
+        <div class="text-sm text-gray-500 mb-1">Total Fees</div>
+        <div class="text-2xl font-bold text-red-600">${{ "%.2f"|format(total_fees) }}</div>
+        <div class="text-xs text-gray-400">{{ "%.1f"|format(fee_pct) }}% of revenue</div>
+    </div>
+    <div class="bg-white rounded-xl p-5 shadow-sm">
+        <div class="text-sm text-gray-500 mb-1">True Profit</div>
+        <div class="text-2xl font-bold {% if total_profit >= 0 %}text-green-600{% else %}text-red-600{% endif %}">${{ "%.2f"|format(total_profit) }}</div>
+        <div class="text-xs text-gray-400">{{ "%.1f"|format(avg_margin) }}% margin</div>
+    </div>
+    <div class="bg-white rounded-xl p-5 shadow-sm">
+        <div class="text-sm text-gray-500 mb-1">Avg Order Value</div>
+        <div class="text-2xl font-bold text-gray-900">${{ "%.2f"|format(avg_order_value) }}</div>
+    </div>
+</div>
+
+<!-- Platform Comparison -->
+{% if platform_stats %}
+<div class="bg-white rounded-xl shadow-sm p-6 mb-8">
+    <h2 class="text-lg font-semibold mb-4">Platform Comparison</h2>
+    <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+            <thead class="border-b">
+                <tr class="text-gray-500 text-left">
+                    <th class="pb-3 font-medium">Platform</th>
+                    <th class="pb-3 font-medium text-right">Orders</th>
+                    <th class="pb-3 font-medium text-right">Revenue</th>
+                    <th class="pb-3 font-medium text-right">Profit</th>
+                    <th class="pb-3 font-medium text-right">Margin</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for ps in platform_stats %}
+                <tr class="border-b border-gray-100">
+                    <td class="py-3 font-medium">{{ ps.name }}</td>
+                    <td class="py-3 text-right">{{ ps.orders }}</td>
+                    <td class="py-3 text-right">${{ "%.2f"|format(ps.revenue) }}</td>
+                    <td class="py-3 text-right {% if ps.profit >= 0 %}text-green-600{% else %}text-red-600{% endif %}">${{ "%.2f"|format(ps.profit) }}</td>
+                    <td class="py-3 text-right">
+                        <span class="px-2 py-1 rounded-full text-xs font-medium {% if ps.margin >= 15 %}bg-green-100 text-green-700{% elif ps.margin >= 0 %}bg-yellow-100 text-yellow-700{% else %}bg-red-100 text-red-700{% endif %}">
+                            {{ "%.1f"|format(ps.margin) }}%
+                        </span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+
+<!-- Recent Orders -->
+<div class="bg-white rounded-xl shadow-sm p-6">
+    <div class="flex items-center justify-between mb-4">
+        <h2 class="text-lg font-semibold">Recent Orders</h2>
+        <a href="/orders" class="text-brand-600 text-sm font-medium hover:underline">View All</a>
+    </div>
+    {% if orders %}
+    <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+            <thead class="border-b">
+                <tr class="text-gray-500 text-left">
+                    <th class="pb-3 font-medium">Date</th>
+                    <th class="pb-3 font-medium">Platform</th>
+                    <th class="pb-3 font-medium text-right">Subtotal</th>
+                    <th class="pb-3 font-medium text-right">Fees</th>
+                    <th class="pb-3 font-medium text-right">Costs</th>
+                    <th class="pb-3 font-medium text-right">Profit</th>
+                    <th class="pb-3 font-medium text-right">Margin</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for o in orders[:10] %}
+                <tr class="border-b border-gray-100">
+                    <td class="py-3">{{ o.order_date }}</td>
+                    <td class="py-3">{{ o.platform.display_name or o.platform.name }}</td>
+                    <td class="py-3 text-right">${{ "%.2f"|format(o.subtotal) }}</td>
+                    <td class="py-3 text-right text-red-600">${{ "%.2f"|format(o.commission + o.marketing_fee + o.processing_fee) }}</td>
+                    <td class="py-3 text-right">${{ "%.2f"|format(o.food_cost + o.labor_cost + o.packaging_cost) }}</td>
+                    <td class="py-3 text-right {% if o.true_profit >= 0 %}text-green-600{% else %}text-red-600{% endif %} font-medium">${{ "%.2f"|format(o.true_profit) }}</td>
+                    <td class="py-3 text-right">
+                        <span class="px-2 py-1 rounded-full text-xs font-medium {% if o.margin_pct >= 15 %}bg-green-100 text-green-700{% elif o.margin_pct >= 0 %}bg-yellow-100 text-yellow-700{% else %}bg-red-100 text-red-700{% endif %}">
+                            {{ "%.1f"|format(o.margin_pct) }}%
+                        </span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="text-center py-12 text-gray-500">
+        <p class="mb-4">No orders tracked yet. Start by adding your delivery platforms.</p>
+        <a href="/platforms" class="bg-brand-600 text-white px-6 py-2 rounded-lg font-medium hover:bg-brand-700">Add Platform</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

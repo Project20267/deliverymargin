@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}Menu Analysis — DeliveryMargin{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-bold mb-6">Menu Item Profitability</h1>
+
+{% if request.query_params.get('error') %}
+<div class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg mb-6">{{ request.query_params.get('error') }}</div>
+{% endif %}
+
+<!-- Add Menu Item -->
+<div class="bg-white rounded-xl shadow-sm p-6 mb-8">
+    <h2 class="text-lg font-semibold mb-4">Add Menu Item</h2>
+    <form action="/menu/add" method="post" class="space-y-4">
+        <div class="grid md:grid-cols-3 gap-4">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Item Name</label>
+                <input type="text" name="name" required class="w-full border rounded-lg px-3 py-2" placeholder="Cheeseburger">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Category</label>
+                <select name="category" class="w-full border rounded-lg px-3 py-2">
+                    <option value="appetizer">Appetizer</option>
+                    <option value="entree" selected>Entree</option>
+                    <option value="side">Side</option>
+                    <option value="dessert">Dessert</option>
+                    <option value="beverage">Beverage</option>
+                    <option value="combo">Combo/Bundle</option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Food Cost ($)</label>
+                <input type="number" name="food_cost" step="0.01" required class="w-full border rounded-lg px-3 py-2" placeholder="4.50">
+            </div>
+        </div>
+        <div class="grid grid-cols-3 gap-4">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Dine-in Price ($)</label>
+                <input type="number" name="dine_in_price" step="0.01" required class="w-full border rounded-lg px-3 py-2" placeholder="14.99">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Delivery Price ($)</label>
+                <input type="number" name="delivery_price" step="0.01" class="w-full border rounded-lg px-3 py-2" placeholder="Same as dine-in if blank">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Packaging Cost ($)</label>
+                <input type="number" name="packaging_cost" step="0.01" value="0.50" class="w-full border rounded-lg px-3 py-2">
+            </div>
+        </div>
+        <button type="submit" class="bg-brand-600 text-white px-6 py-2 rounded-lg font-medium hover:bg-brand-700">Add Item</button>
+    </form>
+</div>
+
+<!-- Menu Analysis -->
+{% if menu_analysis %}
+<div class="bg-white rounded-xl shadow-sm p-6">
+    <div class="flex items-center justify-between mb-4">
+        <h2 class="text-lg font-semibold">Profitability Analysis</h2>
+        <span class="text-sm text-gray-500">Avg commission: {{ "%.1f"|format(avg_commission) }}%</span>
+    </div>
+    <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+            <thead class="border-b">
+                <tr class="text-gray-500 text-left">
+                    <th class="pb-3 font-medium">Item</th>
+                    <th class="pb-3 font-medium">Category</th>
+                    <th class="pb-3 font-medium text-right">Dine-in Price</th>
+                    <th class="pb-3 font-medium text-right">Delivery Price</th>
+                    <th class="pb-3 font-medium text-right">Food Cost</th>
+                    <th class="pb-3 font-medium text-right">Dine-in Margin</th>
+                    <th class="pb-3 font-medium text-right">Delivery Margin</th>
+                    <th class="pb-3 font-medium text-right">Delivery Profit</th>
+                    <th class="pb-3 font-medium text-center">Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for ma in menu_analysis %}
+                <tr class="border-b border-gray-100 {% if not ma.profitable %}bg-red-50{% endif %}">
+                    <td class="py-3 font-medium">{{ ma.item.name }}</td>
+                    <td class="py-3 text-gray-500 capitalize">{{ ma.item.category }}</td>
+                    <td class="py-3 text-right">${{ "%.2f"|format(ma.item.dine_in_price) }}</td>
+                    <td class="py-3 text-right">${{ "%.2f"|format(ma.item.delivery_price) }}</td>
+                    <td class="py-3 text-right">${{ "%.2f"|format(ma.item.food_cost) }}</td>
+                    <td class="py-3 text-right">
+                        <span class="text-green-600">{{ "%.1f"|format(ma.dinein_margin) }}%</span>
+                    </td>
+                    <td class="py-3 text-right">
+                        <span class="{% if ma.delivery_margin >= 10 %}text-green-600{% elif ma.delivery_margin >= 0 %}text-yellow-600{% else %}text-red-600{% endif %}">
+                            {{ "%.1f"|format(ma.delivery_margin) }}%
+                        </span>
+                    </td>
+                    <td class="py-3 text-right font-medium {% if ma.delivery_profit >= 0 %}text-green-600{% else %}text-red-600{% endif %}">
+                        ${{ "%.2f"|format(ma.delivery_profit) }}
+                    </td>
+                    <td class="py-3 text-center">
+                        {% if ma.profitable %}
+                        <span class="px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-700">Profitable</span>
+                        {% else %}
+                        <span class="px-2 py-1 rounded-full text-xs font-medium bg-red-100 text-red-700">Loss-maker</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% else %}
+<div class="bg-white rounded-xl shadow-sm p-12 text-center text-gray-500">
+    <p>Add menu items to see their delivery profitability analysis.</p>
+</div>
+{% endif %}
+{% endblock %}

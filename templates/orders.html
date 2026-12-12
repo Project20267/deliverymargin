@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block title %}Orders — DeliveryMargin{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-bold mb-6">Delivery Orders</h1>
+
+{% if request.query_params.get('error') %}
+<div class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg mb-6">{{ request.query_params.get('error') }}</div>
+{% endif %}
+
+<!-- Add Order Form -->
+{% if platforms %}
+<div class="bg-white rounded-xl shadow-sm p-6 mb-8">
+    <h2 class="text-lg font-semibold mb-4">Add Delivery Order</h2>
+    <form action="/orders/add" method="post" class="space-y-4">
+        <div class="grid md:grid-cols-4 gap-4">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Platform</label>
+                <select name="platform_id" required class="w-full border rounded-lg px-3 py-2">
+                    {% for p in platforms %}
+                    <option value="{{ p.id }}">{{ p.display_name or p.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Date</label>
+                <input type="date" name="order_date" class="w-full border rounded-lg px-3 py-2">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Order #</label>
+                <input type="text" name="order_number" class="w-full border rounded-lg px-3 py-2" placeholder="Optional">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Order Subtotal ($)</label>
+                <input type="number" name="subtotal" step="0.01" required class="w-full border rounded-lg px-3 py-2" placeholder="30.00">
+            </div>
+        </div>
+        <div class="grid grid-cols-2 md:grid-cols-5 gap-4">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Food Cost ($)</label>
+                <input type="number" name="food_cost" step="0.01" value="0" class="w-full border rounded-lg px-3 py-2">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Labor Cost ($)</label>
+                <input type="number" name="labor_cost" step="0.01" value="0" class="w-full border rounded-lg px-3 py-2">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Packaging ($)</label>
+                <input type="number" name="packaging_cost" step="0.01" value="0.50" class="w-full border rounded-lg px-3 py-2">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Tip ($)</label>
+                <input type="number" name="tip" step="0.01" value="0" class="w-full border rounded-lg px-3 py-2">
+            </div>
+            <div class="flex items-end">
+                <button type="submit" class="w-full bg-brand-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-brand-700">Add Order</button>
+            </div>
+        </div>
+    </form>
+</div>
+{% else %}
+<div class="bg-amber-50 border border-amber-200 text-amber-800 px-4 py-3 rounded-lg mb-6">
+    <a href="/platforms" class="underline font-medium">Add a delivery platform</a> first to start tracking orders.
+</div>
+{% endif %}
+
+<!-- Orders Table -->
+{% if orders %}
+<div class="bg-white rounded-xl shadow-sm p-6">
+    <h2 class="text-lg font-semibold mb-4">All Orders ({{ orders|length }})</h2>
+    <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+            <thead class="border-b">
+                <tr class="text-gray-500 text-left">
+                    <th class="pb-3 font-medium">Date</th>
+                    <th class="pb-3 font-medium">Platform</th>
+                    <th class="pb-3 font-medium">Order #</th>
+                    <th class="pb-3 font-medium text-right">Subtotal</th>
+                    <th class="pb-3 font-medium text-right">Commission</th>
+                    <th class="pb-3 font-medium text-right">Other Fees</th>
+                    <th class="pb-3 font-medium text-right">Costs</th>
+                    <th class="pb-3 font-medium text-right">Net Payout</th>
+                    <th class="pb-3 font-medium text-right">True Profit</th>
+                    <th class="pb-3 font-medium text-right">Margin</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for o in orders %}
+                <tr class="border-b border-gray-100 hover:bg-gray-50">
+                    <td class="py-3">{{ o.order_date }}</td>
+                    <td class="py-3">{{ o.platform.display_name or o.platform.name }}</td>
+                    <td class="py-3 text-gray-500">{{ o.order_number or '—' }}</td>
+                    <td class="py-3 text-right">${{ "%.2f"|format(o.subtotal) }}</td>
+                    <td class="py-3 text-right text-red-600">${{ "%.2f"|format(o.commission) }}</td>
+                    <td class="py-3 text-right text-red-500">${{ "%.2f"|format(o.marketing_fee + o.processing_fee) }}</td>
+                    <td class="py-3 text-right">${{ "%.2f"|format(o.food_cost + o.labor_cost + o.packaging_cost) }}</td>
+                    <td class="py-3 text-right">${{ "%.2f"|format(o.net_payout) }}</td>
+                    <td class="py-3 text-right font-medium {% if o.true_profit >= 0 %}text-green-600{% else %}text-red-600{% endif %}">${{ "%.2f"|format(o.true_profit) }}</td>
+                    <td class="py-3 text-right">
+                        <span class="px-2 py-1 rounded-full text-xs font-medium {% if o.margin_pct >= 15 %}bg-green-100 text-green-700{% elif o.margin_pct >= 0 %}bg-yellow-100 text-yellow-700{% else %}bg-red-100 text-red-700{% endif %}">
+                            {{ "%.1f"|format(o.margin_pct) }}%
+                        </span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Blog — DeliveryMargin{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-bold mb-8">DeliveryMargin Blog</h1>
+<div class="grid md:grid-cols-2 gap-6">
+    {% for article in articles %}
+    <a href="/blog/{{ article.slug }}" class="bg-white rounded-xl shadow-sm p-6 hover:shadow-md transition block">
+        <h2 class="font-semibold text-lg mb-2 text-gray-900">{{ article.title }}</h2>
+        <p class="text-gray-600 text-sm mb-3">{{ article.excerpt }}</p>
+        <div class="text-xs text-gray-400">{{ article.date }} &middot; {{ article.reading_time }}</div>
+    </a>
+    {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,9 @@
+{
+    "name": "DeliveryMargin",
+    "short_name": "DeliveryMargin",
+    "description": "Delivery order profitability tracker for restaurants",
+    "start_url": "/dashboard",
+    "display": "standalone",
+    "background_color": "#ffffff",
+    "theme_color": "#e11d48"
+}

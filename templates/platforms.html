@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Delivery Platforms — DeliveryMargin{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-bold mb-6">Delivery Platforms</h1>
+
+{% if request.query_params.get('error') %}
+<div class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg mb-6">{{ request.query_params.get('error') }}</div>
+{% endif %}
+
+<!-- Current Platforms -->
+{% if platforms %}
+<div class="grid md:grid-cols-3 gap-4 mb-8">
+    {% for p in platforms %}
+    <div class="bg-white rounded-xl shadow-sm p-5">
+        <h3 class="font-semibold text-lg mb-3">{{ p.display_name or p.name }}</h3>
+        <div class="space-y-2 text-sm text-gray-600">
+            <div class="flex justify-between"><span>Commission</span><span class="font-medium text-gray-900">{{ p.commission_pct }}%</span></div>
+            <div class="flex justify-between"><span>Marketing fee</span><span class="font-medium text-gray-900">{{ p.marketing_fee_pct }}%</span></div>
+            <div class="flex justify-between"><span>Processing fee</span><span class="font-medium text-gray-900">{{ p.payment_processing_pct }}%</span></div>
+            <div class="flex justify-between"><span>Tablet fee</span><span class="font-medium text-gray-900">${{ "%.2f"|format(p.tablet_fee_monthly) }}/mo</span></div>
+            <div class="flex justify-between border-t pt-2 mt-2"><span class="font-semibold">Effective rate</span><span class="font-bold text-red-600">{{ "%.1f"|format(p.commission_pct + p.marketing_fee_pct + p.payment_processing_pct) }}%</span></div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<!-- Add Platform -->
+<div class="bg-white rounded-xl shadow-sm p-6">
+    <h2 class="text-lg font-semibold mb-4">Add Delivery Platform</h2>
+    <form action="/platforms/add" method="post" class="space-y-4">
+        <div class="grid md:grid-cols-2 gap-4">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Platform</label>
+                <select name="platform_type" id="platform_type" class="w-full border rounded-lg px-3 py-2" onchange="fillPreset()">
+                    <option value="doordash">DoorDash</option>
+                    <option value="ubereats">Uber Eats</option>
+                    <option value="grubhub">Grubhub</option>
+                    <option value="custom">Other Platform</option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Display Name (optional)</label>
+                <input type="text" name="display_name" class="w-full border rounded-lg px-3 py-2" placeholder="e.g. DoorDash Main St">
+            </div>
+        </div>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Commission %</label>
+                <input type="number" name="commission_pct" id="commission_pct" step="0.1" value="25" class="w-full border rounded-lg px-3 py-2">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Marketing fee %</label>
+                <input type="number" name="marketing_fee_pct" id="marketing_fee_pct" step="0.1" value="0" class="w-full border rounded-lg px-3 py-2">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Processing %</label>
+                <input type="number" name="payment_processing_pct" id="processing_pct" step="0.1" value="2.9" class="w-full border rounded-lg px-3 py-2">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Tablet fee $/mo</label>
+                <input type="number" name="tablet_fee_monthly" id="tablet_fee" step="0.01" value="0" class="w-full border rounded-lg px-3 py-2">
+            </div>
+        </div>
+        <button type="submit" class="bg-brand-600 text-white px-6 py-2 rounded-lg font-medium hover:bg-brand-700">Add Platform</button>
+    </form>
+</div>
+
+<script>
+const presets = {
+    doordash: {commission: 25, marketing: 0, processing: 2.9, tablet: 24},
+    ubereats: {commission: 25, marketing: 0, processing: 0, tablet: 0},
+    grubhub: {commission: 20, marketing: 0, processing: 2.9, tablet: 0},
+    custom: {commission: 20, marketing: 0, processing: 2.9, tablet: 0}
+};
+function fillPreset() {
+    const p = presets[document.getElementById('platform_type').value];
+    document.getElementById('commission_pct').value = p.commission;
+    document.getElementById('marketing_fee_pct').value = p.marketing;
+    document.getElementById('processing_pct').value = p.processing;
+    document.getElementById('tablet_fee').value = p.tablet;
+}
+</script>
+{% endblock %}

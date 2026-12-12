@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Billing — DeliveryMargin{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-bold mb-6">Billing</h1>
+
+{% if is_trial %}
+<div class="bg-amber-50 border border-amber-200 rounded-xl p-6 mb-8">
+    <h2 class="text-lg font-semibold text-amber-800 mb-2">Free Trial — {{ trial_days }} days remaining</h2>
+    <p class="text-amber-700">You're on the free trial with limited features. Subscribe to unlock full access.</p>
+</div>
+{% elif is_active %}
+<div class="bg-green-50 border border-green-200 rounded-xl p-6 mb-8">
+    <div class="flex items-center justify-between">
+        <div>
+            <h2 class="text-lg font-semibold text-green-800">{{ user.plan|capitalize }} Plan — Active</h2>
+            <p class="text-green-700">Your subscription is active. Thank you!</p>
+        </div>
+        <form action="/billing/portal" method="post">
+            <button class="bg-white border border-green-300 text-green-700 px-4 py-2 rounded-lg text-sm font-medium hover:bg-green-50">Manage Subscription</button>
+        </form>
+    </div>
+</div>
+{% endif %}
+
+<div class="grid md:grid-cols-2 gap-8 max-w-3xl">
+    {% for key, plan in plans.items() %}
+    <div class="bg-white rounded-xl shadow-sm p-8 {% if key == 'pro' %}ring-2 ring-brand-600{% endif %}">
+        {% if key == 'pro' %}<div class="text-brand-600 text-xs font-bold uppercase tracking-wider mb-2">Most Popular</div>{% endif %}
+        <h3 class="text-2xl font-bold mb-1">{{ plan.name }}</h3>
+        <div class="mb-4"><span class="text-4xl font-extrabold">{{ plan.price_display }}</span><span class="text-gray-500">/month</span></div>
+        <ul class="space-y-3 mb-8">
+            {% for f in plan.features %}
+            <li class="flex items-start gap-2 text-sm">
+                <svg class="w-5 h-5 text-green-500 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                {{ f }}
+            </li>
+            {% endfor %}
+        </ul>
+        {% if stripe_configured and (is_trial or not is_active) %}
+        <form action="/billing/checkout" method="post">
+            <input type="hidden" name="plan" value="{{ key }}">
+            <button class="w-full py-3 rounded-lg font-semibold {% if key == 'pro' %}bg-brand-600 text-white hover:bg-brand-700{% else %}bg-gray-100 text-gray-800 hover:bg-gray-200{% endif %}">
+                Subscribe to {{ plan.name }}
+            </button>
+        </form>
+        {% elif user.plan == key %}
+        <div class="text-center text-green-600 font-semibold py-3">Current Plan</div>
+        {% endif %}
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

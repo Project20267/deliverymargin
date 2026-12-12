@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DeliveryMargin — See Your Real Profit on Every Delivery Order</title>
+    <meta name="description" content="Stop losing money on delivery orders. DeliveryMargin shows restaurants their true profit after DoorDash, Uber Eats, and Grubhub commissions, fees, and costs. Free 14-day trial.">
+    <meta name="keywords" content="delivery commission calculator, restaurant delivery profit, DoorDash commission tracker, Uber Eats fees, Grubhub margin, delivery order profitability, restaurant delivery costs, third party delivery fees">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://deliverymargin-production.up.railway.app/landing">
+    <meta property="og:title" content="DeliveryMargin — Real Profit on Every Delivery Order">
+    <meta property="og:description" content="Stop losing money on delivery. See your true margin after all commissions, fees, and costs.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://deliverymargin-production.up.railway.app/landing">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="DeliveryMargin — Real Profit on Every Delivery Order">
+    <meta name="twitter:description" content="Stop losing money on delivery. See your true margin after all commissions, fees, and costs.">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+    tailwind.config = { theme: { extend: { colors: {
+        brand: { 50:'#fef3f2', 100:'#fee4e2', 200:'#fecdd3', 300:'#fda4af', 400:'#fb7185', 500:'#f43f5e', 600:'#e11d48', 700:'#be123c', 800:'#9f1239', 900:'#881337' }
+    }}}}
+    </script>
+    {% if ga_id %}
+    <script async src="https://www.googletagmanager.com/gtag/js?id={{ ga_id }}"></script>
+    <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','{{ ga_id }}');</script>
+    {% endif %}
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "DeliveryMargin",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Web",
+        "description": "Delivery order profitability tracker for restaurants. See your real margin after DoorDash, Uber Eats, and Grubhub commissions.",
+        "offers": [
+            {"@type": "Offer", "price": "79", "priceCurrency": "USD", "name": "Starter"},
+            {"@type": "Offer", "price": "149", "priceCurrency": "USD", "name": "Pro"}
+        ]
+    }
+    </script>
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+            {"@type": "Question", "name": "How much do delivery platforms charge restaurants?", "acceptedAnswer": {"@type": "Answer", "text": "DoorDash charges 15-30%, Uber Eats 15-30%, and Grubhub 15-25% in commissions. When you add marketing fees, payment processing, and tablet fees, the effective rate can reach 35-45% of the order value."}},
+            {"@type": "Question", "name": "How do I know if my delivery orders are profitable?", "acceptedAnswer": {"@type": "Answer", "text": "To calculate delivery profitability, subtract all platform fees (commission, marketing, processing), food cost, packaging, and labor from the order subtotal. DeliveryMargin automates this calculation for every order."}},
+            {"@type": "Question", "name": "Should I charge more for delivery than dine-in?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Most successful restaurants charge 15-20% more on delivery menus to offset platform commissions while maintaining the same profit margin as dine-in orders."}}
+        ]
+    }
+    </script>
+</head>
+<body class="bg-white">
+
+<!-- Nav -->
+<nav class="bg-white border-b sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-16">
+        <span class="text-xl font-bold text-brand-600">DeliveryMargin</span>
+        <div class="flex items-center gap-4">
+            <a href="/blog" class="text-gray-600 hover:text-brand-600 text-sm font-medium">Blog</a>
+            <a href="/login" class="text-gray-600 hover:text-brand-600 text-sm font-medium">Login</a>
+            <a href="/register" class="bg-brand-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-brand-700">Start Free Trial</a>
+        </div>
+    </div>
+</nav>
+
+<!-- Hero -->
+<section class="bg-gradient-to-br from-brand-50 via-white to-rose-50 py-20">
+    <div class="max-w-4xl mx-auto px-4 text-center">
+        <h1 class="text-4xl sm:text-5xl font-extrabold text-gray-900 leading-tight mb-6">
+            Stop Losing Money on<br><span class="text-brand-600">Delivery Orders</span>
+        </h1>
+        <p class="text-xl text-gray-600 mb-8 max-w-2xl mx-auto">
+            See your <strong>real profit</strong> after DoorDash, Uber Eats &amp; Grubhub commissions. Know exactly which orders make money and which ones cost you.
+        </p>
+        <div class="flex flex-col sm:flex-row gap-4 justify-center">
+            <a href="/register" class="bg-brand-600 text-white px-8 py-4 rounded-xl text-lg font-semibold hover:bg-brand-700 shadow-lg shadow-brand-600/25">
+                Start Free 14-Day Trial
+            </a>
+            <a href="#how-it-works" class="border-2 border-gray-300 text-gray-700 px-8 py-4 rounded-xl text-lg font-semibold hover:border-brand-600 hover:text-brand-600">
+                See How It Works
+            </a>
+        </div>
+        <p class="text-sm text-gray-500 mt-4">No credit card required &middot; Set up in 5 minutes</p>
+    </div>
+</section>
+
+<!-- Problem -->
+<section class="py-16 bg-white">
+    <div class="max-w-4xl mx-auto px-4">
+        <h2 class="text-3xl font-bold text-center mb-12">The Delivery Profit Problem</h2>
+        <div class="grid md:grid-cols-3 gap-8">
+            <div class="bg-red-50 rounded-xl p-6 text-center">
+                <div class="text-4xl font-bold text-red-600 mb-2">25-30%</div>
+                <p class="text-gray-700">Average commission charged by delivery platforms on every order</p>
+            </div>
+            <div class="bg-red-50 rounded-xl p-6 text-center">
+                <div class="text-4xl font-bold text-red-600 mb-2">40%</div>
+                <p class="text-gray-700">Of delivery orders lose money when you count all fees and costs</p>
+            </div>
+            <div class="bg-red-50 rounded-xl p-6 text-center">
+                <div class="text-4xl font-bold text-red-600 mb-2">$0</div>
+                <p class="text-gray-700">What most restaurants know about their real per-order delivery profit</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- How it works -->
+<section id="how-it-works" class="py-16 bg-gray-50">
+    <div class="max-w-4xl mx-auto px-4">
+        <h2 class="text-3xl font-bold text-center mb-12">How DeliveryMargin Works</h2>
+        <div class="grid md:grid-cols-3 gap-8">
+            <div class="bg-white rounded-xl p-6 shadow-sm">
+                <div class="w-12 h-12 bg-brand-100 rounded-lg flex items-center justify-center text-brand-600 font-bold text-xl mb-4">1</div>
+                <h3 class="font-semibold text-lg mb-2">Connect Your Platforms</h3>
+                <p class="text-gray-600">Add DoorDash, Uber Eats, Grubhub or any delivery platform. We pre-fill their fee structures so setup takes seconds.</p>
+            </div>
+            <div class="bg-white rounded-xl p-6 shadow-sm">
+                <div class="w-12 h-12 bg-brand-100 rounded-lg flex items-center justify-center text-brand-600 font-bold text-xl mb-4">2</div>
+                <h3 class="font-semibold text-lg mb-2">Track Your Orders</h3>
+                <p class="text-gray-600">Enter your delivery orders with food costs. We automatically calculate commissions, fees, and your true profit per order.</p>
+            </div>
+            <div class="bg-white rounded-xl p-6 shadow-sm">
+                <div class="w-12 h-12 bg-brand-100 rounded-lg flex items-center justify-center text-brand-600 font-bold text-xl mb-4">3</div>
+                <h3 class="font-semibold text-lg mb-2">See What's Profitable</h3>
+                <p class="text-gray-600">Instantly see which platforms, menu items, and order types make money vs. lose money. Get actionable pricing suggestions.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features -->
+<section class="py-16 bg-white">
+    <div class="max-w-4xl mx-auto px-4">
+        <h2 class="text-3xl font-bold text-center mb-12">Everything You Need to Know Your Numbers</h2>
+        <div class="grid md:grid-cols-2 gap-6">
+            <div class="flex gap-4 p-4">
+                <div class="text-brand-600 mt-1"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg></div>
+                <div>
+                    <h3 class="font-semibold mb-1">Platform Comparison Dashboard</h3>
+                    <p class="text-gray-600 text-sm">Compare profitability across DoorDash, Uber Eats, Grubhub side by side. Know which platform gives you the best return.</p>
+                </div>
+            </div>
+            <div class="flex gap-4 p-4">
+                <div class="text-brand-600 mt-1"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></div>
+                <div>
+                    <h3 class="font-semibold mb-1">True Profit Per Order</h3>
+                    <p class="text-gray-600 text-sm">See your real margin after all fees: commission, marketing, processing, food cost, labor, and packaging.</p>
+                </div>
+            </div>
+            <div class="flex gap-4 p-4">
+                <div class="text-brand-600 mt-1"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg></div>
+                <div>
+                    <h3 class="font-semibold mb-1">Menu Item Analysis</h3>
+                    <p class="text-gray-600 text-sm">Know which menu items are profitable on delivery vs. which lose money. Get suggested delivery prices to fix margins.</p>
+                </div>
+            </div>
+            <div class="flex gap-4 p-4">
+                <div class="text-brand-600 mt-1"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg></div>
+                <div>
+                    <h3 class="font-semibold mb-1">Fee Breakdown Tracking</h3>
+                    <p class="text-gray-600 text-sm">Track every fee: commissions, marketing charges, payment processing, tablet fees, and hidden deductions.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Pricing -->
+<section id="pricing" class="py-16 bg-gray-50">
+    <div class="max-w-4xl mx-auto px-4">
+        <h2 class="text-3xl font-bold text-center mb-4">Simple, Transparent Pricing</h2>
+        <p class="text-center text-gray-600 mb-12">Save more on one week of delivery orders than the monthly cost. <strong>Competitors charge $249+/mo.</strong></p>
+        <div class="grid md:grid-cols-2 gap-8 max-w-3xl mx-auto">
+            {% for key, plan in plans.items() %}
+            <div class="bg-white rounded-xl shadow-sm p-8 {% if key == 'pro' %}ring-2 ring-brand-600{% endif %}">
+                {% if key == 'pro' %}<div class="text-brand-600 text-xs font-bold uppercase tracking-wider mb-2">Most Popular</div>{% endif %}
+                <h3 class="text-2xl font-bold mb-1">{{ plan.name }}</h3>
+                <div class="mb-4"><span class="text-4xl font-extrabold">{{ plan.price_display }}</span><span class="text-gray-500">/month</span></div>
+                <ul class="space-y-3 mb-8">
+                    {% for f in plan.features %}
+                    <li class="flex items-start gap-2 text-sm">
+                        <svg class="w-5 h-5 text-green-500 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                        {{ f }}
+                    </li>
+                    {% endfor %}
+                </ul>
+                <a href="/register" class="block text-center w-full py-3 rounded-lg font-semibold {% if key == 'pro' %}bg-brand-600 text-white hover:bg-brand-700{% else %}bg-gray-100 text-gray-800 hover:bg-gray-200{% endif %}">
+                    Start Free Trial
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- FAQ -->
+<section class="py-16 bg-white">
+    <div class="max-w-3xl mx-auto px-4">
+        <h2 class="text-3xl font-bold text-center mb-12">Frequently Asked Questions</h2>
+        <div class="space-y-6">
+            <details class="border rounded-lg p-4">
+                <summary class="font-semibold cursor-pointer">How much do delivery platforms really charge?</summary>
+                <p class="mt-2 text-gray-600">DoorDash charges 15-30%, Uber Eats 15-30%, and Grubhub 15-25% in commissions. When you add marketing fees, payment processing, and tablet fees, the effective rate can reach 35-45% of the order value.</p>
+            </details>
+            <details class="border rounded-lg p-4">
+                <summary class="font-semibold cursor-pointer">How do I know if my delivery orders are profitable?</summary>
+                <p class="mt-2 text-gray-600">Subtract all platform fees (commission, marketing, processing), food cost, packaging, and labor from the order subtotal. DeliveryMargin automates this calculation for every order.</p>
+            </details>
+            <details class="border rounded-lg p-4">
+                <summary class="font-semibold cursor-pointer">Should I charge more for delivery than dine-in?</summary>
+                <p class="mt-2 text-gray-600">Yes. Most successful restaurants charge 15-20% more on delivery menus to offset platform commissions while maintaining the same profit margin as dine-in orders.</p>
+            </details>
+            <details class="border rounded-lg p-4">
+                <summary class="font-semibold cursor-pointer">Which delivery platform is best for restaurants?</summary>
+                <p class="mt-2 text-gray-600">It depends on your location, cuisine, and order volume. DeliveryMargin compares your actual profitability across all platforms so you can make data-driven decisions.</p>
+            </details>
+            <details class="border rounded-lg p-4">
+                <summary class="font-semibold cursor-pointer">How is DeliveryMargin different from other tools?</summary>
+                <p class="mt-2 text-gray-600">Most delivery analytics tools cost $249+/month and focus on order management. DeliveryMargin focuses specifically on profitability analysis at a fraction of the cost, starting at $79/month.</p>
+            </details>
+        </div>
+    </div>
+</section>
+
+<!-- Email capture -->
+<section class="py-16 bg-brand-600">
+    <div class="max-w-2xl mx-auto px-4 text-center">
+        <h2 class="text-3xl font-bold text-white mb-4">Know Your Delivery Numbers</h2>
+        <p class="text-brand-100 mb-8">Join restaurant owners who stopped guessing and started tracking their real delivery margins.</p>
+        {% if request.query_params.get('subscribed') %}
+        <div class="bg-white/20 text-white rounded-lg p-4 font-semibold">Thank you! We'll be in touch.</div>
+        {% else %}
+        <form action="/subscribe-email" method="post" class="flex flex-col sm:flex-row gap-3 max-w-md mx-auto">
+            <input type="email" name="email" required placeholder="you@restaurant.com" class="flex-1 px-4 py-3 rounded-lg text-gray-900 placeholder:text-gray-400">
+            <button type="submit" class="bg-white text-brand-600 font-semibold px-6 py-3 rounded-lg hover:bg-brand-50">Get Started</button>
+        </form>
+        {% endif %}
+    </div>
+</section>
+
+<!-- Cross-promotion -->
+<section class="py-12 bg-gray-50">
+    <div class="max-w-4xl mx-auto px-4">
+        <h2 class="text-xl font-bold text-center mb-6 text-gray-700">More Tools for Restaurant Operations</h2>
+        <div class="grid grid-cols-2 md:grid-cols-3 gap-4 text-center text-sm">
+            <a href="https://pricecheck-kitchen-production.up.railway.app/landing" class="bg-white rounded-lg p-4 hover:shadow-md transition" target="_blank">
+                <div class="font-semibold text-gray-800">PriceCheck Kitchen</div>
+                <div class="text-gray-500">AI invoice scanning &amp; price alerts</div>
+            </a>
+            <a href="https://caterprice-pro-production.up.railway.app/landing" class="bg-white rounded-lg p-4 hover:shadow-md transition" target="_blank">
+                <div class="font-semibold text-gray-800">CaterPrice Pro</div>
+                <div class="text-gray-500">AI catering job pricing</div>
+            </a>
+            <a href="https://menupulse-b5c2.onrender.com/landing" class="bg-white rounded-lg p-4 hover:shadow-md transition" target="_blank">
+                <div class="font-semibold text-gray-800">MenuPulse</div>
+                <div class="text-gray-500">Menu cost tracking</div>
+            </a>
+            <a href="https://invoicewatch-production.up.railway.app/landing" class="bg-white rounded-lg p-4 hover:shadow-md transition" target="_blank">
+                <div class="font-semibold text-gray-800">InvoiceWatch</div>
+                <div class="text-gray-500">Supplier invoice auditing</div>
+            </a>
+            <a href="https://leadtrack-pro-production.up.railway.app/landing" class="bg-white rounded-lg p-4 hover:shadow-md transition" target="_blank">
+                <div class="font-semibold text-gray-800">LeadTrack Pro</div>
+                <div class="text-gray-500">Lead ROI tracking</div>
+            </a>
+            <a href="https://bookkeepercheck.onrender.com/landing" class="bg-white rounded-lg p-4 hover:shadow-md transition" target="_blank">
+                <div class="font-semibold text-gray-800">BookkeeperCheck</div>
+                <div class="text-gray-500">AI bookkeeping auditor</div>
+            </a>
+        </div>
+    </div>
+</section>
+
+<footer class="bg-white border-t py-8">
+    <div class="max-w-7xl mx-auto px-4 text-center text-gray-500 text-sm">
+        <div class="flex justify-center gap-6 mb-4">
+            <a href="/blog" class="hover:text-brand-600">Blog</a>
+            <a href="/privacy" class="hover:text-brand-600">Privacy</a>
+            <a href="/terms" class="hover:text-brand-600">Terms</a>
+        </div>
+        &copy; 2026 DeliveryMargin. All rights reserved.
+    </div>
+</footer>
+</body>
+</html>

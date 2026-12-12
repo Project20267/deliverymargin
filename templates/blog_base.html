@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}{{ article.title }} — DeliveryMargin Blog{% endblock %}
+{% block head %}
+<meta name="description" content="{{ article.description }}">
+{% endblock %}
+{% block content %}
+<article class="max-w-3xl mx-auto">
+    <a href="/blog" class="text-brand-600 text-sm hover:underline mb-4 inline-block">&larr; Back to Blog</a>
+    <h1 class="text-3xl font-bold mb-3">{{ article.title }}</h1>
+    <div class="text-gray-500 text-sm mb-8">{{ article.date }} &middot; {{ article.reading_time }}</div>
+    <div class="prose prose-gray max-w-none [&_h2]:text-xl [&_h2]:font-bold [&_h2]:mt-8 [&_h2]:mb-4 [&_h3]:text-lg [&_h3]:font-semibold [&_h3]:mt-6 [&_h3]:mb-3 [&_p]:mb-4 [&_p]:text-gray-700 [&_ul]:mb-4 [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:mb-4 [&_ol]:list-decimal [&_ol]:pl-6 [&_li]:mb-2 [&_li]:text-gray-700 [&_strong]:text-gray-900 [&_a]:text-brand-600 [&_a:hover]:underline">
+        {{ article.content | safe }}
+    </div>
+    <div class="mt-12 bg-brand-50 rounded-xl p-8 text-center">
+        <h2 class="text-xl font-bold mb-2">Know your real delivery margins</h2>
+        <p class="text-gray-600 mb-4">Stop guessing. Track your true profit on every delivery order.</p>
+        <a href="/register" class="bg-brand-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-brand-700 inline-block">Start Free 14-Day Trial</a>
+    </div>
+</article>
+{% endblock %}
