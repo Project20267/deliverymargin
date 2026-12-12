@@ -84,7 +84,7 @@ async def custom_404(request: Request, exc):
 # --- RSS Feed ---
 @app.get("/feed.xml", include_in_schema=False)
 async def rss_feed():
-    base = os.environ.get("BASE_URL", "https://deliverymargin-production.up.railway.app")
+    base = os.environ.get("APP_URL", os.environ.get("BASE_URL", "https://deliverymargin.onrender.com")).rstrip("/")
     items = ""
     for a in BLOG_ARTICLES:
         items += f"<item><title>{a['title']}</title><link>{base}/blog/{a['slug']}</link><description>{a.get('description','')}</description><pubDate>{a['date']}</pubDate></item>"
@@ -95,14 +95,14 @@ async def rss_feed():
 # --- Static files ---
 @app.get("/robots.txt", include_in_schema=False)
 async def robots_txt():
-    base = os.environ.get("BASE_URL", "https://deliverymargin-production.up.railway.app")
+    base = os.environ.get("APP_URL", os.environ.get("BASE_URL", "https://deliverymargin.onrender.com")).rstrip("/")
     content = f"User-agent: *\nAllow: /\nSitemap: {base}/sitemap.xml"
     return Response(content=content, media_type="text/plain")
 
 
 @app.get("/sitemap.xml", include_in_schema=False)
 async def sitemap():
-    base = os.environ.get("BASE_URL", "https://deliverymargin-production.up.railway.app")
+    base = os.environ.get("APP_URL", os.environ.get("BASE_URL", "https://deliverymargin.onrender.com")).rstrip("/")
     urls = [
         f"<url><loc>{base}/landing</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>",
         f"<url><loc>{base}/blog</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>",
