@@ -134,6 +134,19 @@ async def subscribe_email(request: Request, email: str = Form(...), db: Session 
     return RedirectResponse("/landing?subscribed=1", status_code=303)
 
 
+@app.post("/api/subscribe")
+async def api_subscribe(request: Request, db: Session = Depends(get_db)):
+    body = await request.json()
+    email = (body.get("email") or "").strip().lower()
+    if not email or "@" not in email or "." not in email:
+        return JSONResponse({"ok": False, "message": "Invalid email"}, status_code=400)
+    existing = db.query(Subscriber).filter(Subscriber.email == email).first()
+    if not existing:
+        db.add(Subscriber(email=email, source=body.get("source", "landing")))
+        db.commit()
+    return JSONResponse({"ok": True, "message": "Subscribed successfully"})
+
+
 # --- Auth ---
 @app.get("/register", response_class=HTMLResponse)
 async def register_page(request: Request):
