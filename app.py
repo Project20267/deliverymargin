@@ -144,6 +144,12 @@ async def api_subscribe(request: Request, db: Session = Depends(get_db)):
     if not existing:
         db.add(Subscriber(email=email, source=body.get("source", "landing")))
         db.commit()
+        try:
+            from brevo_email import send_welcome_email, add_contact
+            send_welcome_email(email, "DeliveryMargin", "https://deliverymargin.onrender.com/landing")
+            add_contact(email, "DeliveryMargin")
+        except Exception:
+            pass
     return JSONResponse({"ok": True, "message": "Subscribed successfully"})
 
 
