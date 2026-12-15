@@ -288,4 +288,151 @@ ARTICLES = [
 <p><a href="/landing" class="text-brand-600 hover:underline">DeliveryMargin</a> tracks all deductions including refunds, helping you spot unusual patterns and dispute illegitimate charges.</p>
 """,
     },
+    {
+        "slug": "delivery-menu-pricing-strategy",
+        "title": "How to Price Your Delivery Menu: The Complete Restaurant Guide for 2027",
+        "description": "Should you charge more for delivery than dine-in? Learn the exact pricing strategies top restaurants use to stay profitable on third-party delivery platforms.",
+        "date": "2026-12-10",
+        "reading_time": "9 min",
+        "excerpt": "Most restaurants use the same prices for delivery and dine-in. That's a mistake that costs thousands per month. Here's how to fix it.",
+        "content": """
+<p>When restaurants first join DoorDash, Uber Eats, or Grubhub, most make the same mistake: they use their dine-in prices. With commissions of 25-30%, that means delivery orders are instantly 25-30% less profitable than dine-in &mdash; and many become outright money-losers.</p>
+
+<p>The solution? A dedicated delivery pricing strategy. Here's how the most profitable restaurants handle it.</p>
+
+<h2>The Case for Higher Delivery Prices</h2>
+
+<p>Charging more for delivery isn't greedy &mdash; it's accounting. Consider the costs that delivery adds:</p>
+
+<ul>
+    <li><strong>Platform commission:</strong> 15-30% of order value</li>
+    <li><strong>Packaging:</strong> $1-3 per order</li>
+    <li><strong>Payment processing:</strong> 2.9% + $0.30</li>
+    <li><strong>Marketing fees:</strong> Variable, often 5-15%</li>
+    <li><strong>Tablet fees:</strong> $3-6/week per platform</li>
+</ul>
+
+<p>These costs don't exist for dine-in. If your dine-in margin is 15%, delivery at the same price drops you to breakeven or below.</p>
+
+<h2>How Much More Should You Charge?</h2>
+
+<p>The sweet spot for most restaurants is <strong>15-20% above dine-in prices</strong>. Here's why:</p>
+
+<ul>
+    <li>Delivery customers expect slightly higher prices and accept them</li>
+    <li>15-20% roughly offsets the commission gap</li>
+    <li>Going higher risks losing orders to competitors</li>
+</ul>
+
+<p>Some restaurants go further with premium items. A $12 dine-in burger becomes $14.99 on delivery &mdash; a 25% markup that customers barely notice when they're already paying delivery fees.</p>
+
+<h2>5 Pricing Strategies That Work</h2>
+
+<h3>1. Flat Percentage Markup</h3>
+<p>Add 15-20% to every item. Simple, easy to maintain, and transparent to anyone who compares. This is the most common approach.</p>
+
+<h3>2. Tiered Markup by Food Cost</h3>
+<p>Mark up high-food-cost items more aggressively. A salad with 25% food cost gets a 15% markup. A steak with 40% food cost gets a 25% markup. This protects your most vulnerable margins.</p>
+
+<h3>3. Bundle Pricing</h3>
+<p>Create delivery-only combos that include a drink and side. The combo price is higher than individual items, but the perceived value is better. Average order value goes up, and so does your margin.</p>
+
+<h3>4. Delivery-Only Items</h3>
+<p>Create items specifically for delivery &mdash; ones with low food cost, high perceived value, and excellent packaging survival. Think loaded fries, bowls, wraps, and shareable plates.</p>
+
+<h3>5. Dynamic Pricing by Platform</h3>
+<p>Charge different prices on different platforms based on their commission rates. If DoorDash charges you 25% and Uber Eats charges 30%, your Uber Eats prices should be slightly higher.</p>
+
+<h2>What Not to Do</h2>
+
+<ul>
+    <li><strong>Don't shrink portions</strong> &mdash; customers notice and leave bad reviews</li>
+    <li><strong>Don't remove popular items</strong> &mdash; instead, reprice them for delivery viability</li>
+    <li><strong>Don't match competitor delivery prices</strong> &mdash; focus on your margins, not theirs</li>
+</ul>
+
+<h2>Track Your Results</h2>
+
+<p>After adjusting prices, monitor your per-order profitability for 2-4 weeks. Tools like <a href="/landing" class="text-brand-600 hover:underline">DeliveryMargin</a> show you the impact of pricing changes on your actual profit per order, per platform, and per menu item &mdash; so you can keep refining until every delivery order is profitable.</p>
+""",
+    },
+    {
+        "slug": "direct-ordering-vs-third-party-delivery",
+        "title": "Direct Ordering vs Third-Party Delivery: Which Is More Profitable for Restaurants?",
+        "description": "Compare the true costs of building your own ordering system versus using DoorDash, Uber Eats, and Grubhub. We break down the numbers for every restaurant size.",
+        "date": "2026-12-05",
+        "reading_time": "8 min",
+        "excerpt": "Third-party delivery costs 25-35% per order. Direct ordering costs 3-5%. But the math isn't that simple. Here's what to consider.",
+        "content": """
+<p>Every restaurant owner who's watched delivery commissions eat their margins has asked the same question: should I build my own ordering system? The commission savings look enormous on paper &mdash; but the real answer depends on your situation.</p>
+
+<h2>The True Cost Comparison</h2>
+
+<h3>Third-Party Platforms (DoorDash, Uber Eats, Grubhub)</h3>
+<ul>
+    <li>Commission: 15-30% per order</li>
+    <li>Marketing fees: 5-15% for promoted placement</li>
+    <li>Payment processing: 2.9% (included in commission)</li>
+    <li>Tablet fees: $3-6/week</li>
+    <li><strong>Total cost: 20-45% per order</strong></li>
+    <li>Setup time: Same day</li>
+    <li>Built-in customer base: Yes</li>
+</ul>
+
+<h3>Direct Ordering (Your Own System)</h3>
+<ul>
+    <li>Commission: 0%</li>
+    <li>Payment processing: 2.9% + $0.30</li>
+    <li>Platform fee: $99-299/month (Square, ChowNow, etc.)</li>
+    <li>Marketing cost: $500-2,000/month to acquire customers</li>
+    <li><strong>Total cost: 3-8% per order + fixed monthly costs</strong></li>
+    <li>Setup time: 1-4 weeks</li>
+    <li>Built-in customer base: No &mdash; you have to build it</li>
+</ul>
+
+<h2>When Third-Party Wins</h2>
+
+<p>Third-party platforms make sense when:</p>
+<ul>
+    <li>You're new and need customer discovery</li>
+    <li>You don't have the budget or bandwidth for marketing</li>
+    <li>Delivery is a small part of your business (under 15%)</li>
+    <li>You're in a competitive market where platforms dominate discovery</li>
+</ul>
+
+<h2>When Direct Ordering Wins</h2>
+
+<p>Building your own system pays off when:</p>
+<ul>
+    <li>You have a loyal customer base that already knows you</li>
+    <li>Delivery is 20%+ of your revenue</li>
+    <li>You have the team to handle marketing and customer service</li>
+    <li>Your average order value is high ($40+)</li>
+</ul>
+
+<h2>The Hybrid Approach</h2>
+
+<p>Most successful restaurants use both. They stay on third-party platforms for customer acquisition while building their direct channel for repeat customers. The strategy:</p>
+
+<ol>
+    <li><strong>Use third-party for discovery:</strong> New customers find you on DoorDash or Uber Eats</li>
+    <li><strong>Convert to direct:</strong> Include a flyer in every delivery bag with a 15% off code for ordering direct</li>
+    <li><strong>Retain direct:</strong> Build an email list and send weekly specials</li>
+    <li><strong>Track everything:</strong> Know your per-order profit on each channel so you can allocate budget wisely</li>
+</ol>
+
+<h2>The Numbers That Matter</h2>
+
+<p>Regardless of which approach you choose, the key metrics to track are:</p>
+
+<ul>
+    <li><strong>Cost per acquisition (CPA):</strong> How much does it cost to get a new delivery customer?</li>
+    <li><strong>Customer lifetime value (CLV):</strong> How many times does a delivery customer order?</li>
+    <li><strong>Per-order profit:</strong> After ALL costs, how much do you make on each order?</li>
+    <li><strong>Channel margin:</strong> Which platform/channel gives you the best return?</li>
+</ul>
+
+<p><a href="/landing" class="text-brand-600 hover:underline">DeliveryMargin</a> tracks per-order profitability across all your delivery channels &mdash; third-party and direct &mdash; so you can see exactly where your money is going and optimize accordingly.</p>
+""",
+    },
 ]

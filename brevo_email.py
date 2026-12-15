@@ -1,6 +1,7 @@
 import os
 import json
 import logging
+from datetime import datetime, timedelta, timezone
 from urllib.request import Request as URLRequest, urlopen
 from urllib.error import URLError
 
@@ -66,6 +67,93 @@ def send_welcome_email(to_email: str, app_name: str, app_url: str):
         "to": [{"email": to_email}],
         "subject": f"Welcome to {app_name} — Let's get started!",
         "htmlContent": html,
+    })
+
+
+def send_tips_email(to_email: str, app_name: str, app_url: str):
+    html = f"""
+    <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;padding:20px">
+      <h1 style="color:#1a1a1a;font-size:24px">3 Quick Wins for Your Business</h1>
+      <p style="color:#333;font-size:16px;line-height:1.6">
+        Hi! It's been a few days since you signed up for {app_name}. Here are
+        three things you can do right now to save money:
+      </p>
+      <div style="background:#f8fafc;border-radius:12px;padding:20px;margin:20px 0">
+        <p style="color:#333;font-size:15px;line-height:1.6;margin:0 0 12px">
+          <strong>1. Run a quick audit</strong> &mdash; Start your free trial and
+          upload your first batch of data. Most users find savings within 5 minutes.
+        </p>
+        <p style="color:#333;font-size:15px;line-height:1.6;margin:0 0 12px">
+          <strong>2. Check your top expenses</strong> &mdash; Focus on your three
+          biggest cost categories first. That's where the biggest savings hide.
+        </p>
+        <p style="color:#333;font-size:15px;line-height:1.6;margin:0">
+          <strong>3. Set up alerts</strong> &mdash; Get notified when costs spike
+          so you can act before they eat into your margins.
+        </p>
+      </div>
+      <div style="text-align:center;margin:30px 0">
+        <a href="{app_url}" style="background:#2563eb;color:#fff;padding:14px 28px;
+           text-decoration:none;border-radius:8px;font-size:16px;font-weight:600">
+          Start My Free Trial
+        </a>
+      </div>
+      <hr style="border:none;border-top:1px solid #eee;margin:30px 0">
+      <p style="color:#999;font-size:12px">
+        You're receiving this because you signed up at {app_name}.
+        <a href="{app_url}" style="color:#999">{app_url}</a>
+      </p>
+    </div>
+    """
+    scheduled = (datetime.now(timezone.utc) + timedelta(days=3)).strftime("%Y-%m-%dT%H:%M:%S.000Z")
+    return _brevo_request("smtp/email", {
+        "sender": {"name": app_name, "email": SENDER_EMAIL},
+        "to": [{"email": to_email}],
+        "subject": f"3 quick wins to save money with {app_name}",
+        "htmlContent": html,
+        "scheduledAt": scheduled,
+    })
+
+
+def send_trial_reminder(to_email: str, app_name: str, app_url: str):
+    html = f"""
+    <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;padding:20px">
+      <h1 style="color:#1a1a1a;font-size:24px">Your free trial is waiting</h1>
+      <p style="color:#333;font-size:16px;line-height:1.6">
+        A week ago you signed up for {app_name} &mdash; but you haven't started
+        your free trial yet. No worries, it's still there for you.
+      </p>
+      <p style="color:#333;font-size:16px;line-height:1.6">
+        Here's what other food service businesses discovered in their first week:
+      </p>
+      <ul style="color:#333;font-size:16px;line-height:1.8">
+        <li>Average savings found: <strong>$1,200/month</strong></li>
+        <li>Setup time: <strong>under 5 minutes</strong></li>
+        <li>No credit card required</li>
+      </ul>
+      <div style="text-align:center;margin:30px 0">
+        <a href="{app_url}" style="background:#2563eb;color:#fff;padding:14px 28px;
+           text-decoration:none;border-radius:8px;font-size:16px;font-weight:600">
+          Start My Free Trial Now
+        </a>
+      </div>
+      <p style="color:#666;font-size:14px;line-height:1.6">
+        Questions? Just reply to this email. We're here to help.
+      </p>
+      <hr style="border:none;border-top:1px solid #eee;margin:30px 0">
+      <p style="color:#999;font-size:12px">
+        You're receiving this because you signed up at {app_name}.
+        <a href="{app_url}" style="color:#999">{app_url}</a>
+      </p>
+    </div>
+    """
+    scheduled = (datetime.now(timezone.utc) + timedelta(days=7)).strftime("%Y-%m-%dT%H:%M:%S.000Z")
+    return _brevo_request("smtp/email", {
+        "sender": {"name": app_name, "email": SENDER_EMAIL},
+        "to": [{"email": to_email}],
+        "subject": f"Your {app_name} free trial is still waiting",
+        "htmlContent": html,
+        "scheduledAt": scheduled,
     })
 
 

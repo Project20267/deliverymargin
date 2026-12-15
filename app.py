@@ -131,6 +131,14 @@ async def subscribe_email(request: Request, email: str = Form(...), db: Session 
         sub = Subscriber(email=email, source="landing")
         db.add(sub)
         db.commit()
+        try:
+            from brevo_email import send_welcome_email, add_contact, send_tips_email, send_trial_reminder
+            send_welcome_email(email, "DeliveryMargin", "https://deliverymargin.onrender.com/landing")
+            add_contact(email, "DeliveryMargin")
+            send_tips_email(email, "DeliveryMargin", "https://deliverymargin.onrender.com/landing")
+            send_trial_reminder(email, "DeliveryMargin", "https://deliverymargin.onrender.com/landing")
+        except Exception:
+            pass
     return RedirectResponse("/landing?subscribed=1", status_code=303)
 
 
@@ -145,9 +153,11 @@ async def api_subscribe(request: Request, db: Session = Depends(get_db)):
         db.add(Subscriber(email=email, source=body.get("source", "landing")))
         db.commit()
         try:
-            from brevo_email import send_welcome_email, add_contact
+            from brevo_email import send_welcome_email, add_contact, send_tips_email, send_trial_reminder
             send_welcome_email(email, "DeliveryMargin", "https://deliverymargin.onrender.com/landing")
             add_contact(email, "DeliveryMargin")
+            send_tips_email(email, "DeliveryMargin", "https://deliverymargin.onrender.com/landing")
+            send_trial_reminder(email, "DeliveryMargin", "https://deliverymargin.onrender.com/landing")
         except Exception:
             pass
     return JSONResponse({"ok": True, "message": "Subscribed successfully"})
