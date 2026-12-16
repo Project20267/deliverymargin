@@ -124,6 +124,11 @@ async def landing(request: Request):
     return templates.TemplateResponse("landing.html", {"request": request, "plans": PLANS})
 
 
+@app.get("/pricing", response_class=HTMLResponse)
+async def pricing_page(request: Request):
+    return templates.TemplateResponse("pricing.html", {"request": request, "base_url": ""})
+
+
 @app.post("/subscribe-email")
 async def subscribe_email(request: Request, email: str = Form(...), db: Session = Depends(get_db)):
     existing = db.query(Subscriber).filter(Subscriber.email == email).first()
@@ -544,6 +549,11 @@ async def blog_article(request: Request, slug: str):
 
 
 # --- Legal pages ---
+@app.get("/health")
+async def health_check():
+    return {"status": "ok"}
+
+
 @app.get("/privacy", response_class=HTMLResponse)
 async def privacy(request: Request):
     return templates.TemplateResponse("privacy.html", {"request": request})
@@ -552,6 +562,16 @@ async def privacy(request: Request):
 @app.get("/terms", response_class=HTMLResponse)
 async def terms(request: Request):
     return templates.TemplateResponse("terms.html", {"request": request})
+
+
+@app.get("/legal", response_class=HTMLResponse)
+async def legal(request: Request):
+    return templates.TemplateResponse("legal.html", {"request": request})
+
+
+@app.get("/google3e33b48ae463ebde.html", include_in_schema=False)
+async def google_verify():
+    return Response(content="google-site-verification: google3e33b48ae463ebde.html", media_type="text/html")
 
 
 if __name__ == "__main__":
