@@ -111,9 +111,13 @@
         </table>
     </div>
     {% else %}
-    <div class="text-center py-12 text-gray-500">
-        <p class="mb-4">No orders tracked yet. Start by adding your delivery platforms.</p>
-        <a href="/platforms" class="bg-brand-600 text-white px-6 py-2 rounded-lg font-medium hover:bg-brand-700">Add Platform</a>
+    <div class="text-center py-16">
+        <div class="text-6xl mb-4">🚚</div>
+        <h3 class="text-xl font-semibold text-gray-900 mb-2">No orders tracked yet</h3>
+        <p class="text-gray-500 mb-6 max-w-md mx-auto">Add your delivery platforms (UberEats, DoorDash, etc.) and start logging orders to see your true profit per platform.</p>
+        <a href="/platforms" class="inline-flex items-center px-6 py-3 bg-brand-600 text-white rounded-lg font-semibold hover:bg-brand-700 transition shadow-sm">
+            Add your first platform &rarr;
+        </a>
     </div>
     {% endif %}
 </div>
