@@ -435,4 +435,101 @@ ARTICLES = [
 <p><a href="/landing" class="text-brand-600 hover:underline">DeliveryMargin</a> tracks per-order profitability across all your delivery channels &mdash; third-party and direct &mdash; so you can see exactly where your money is going and optimize accordingly.</p>
 """,
     },
+    {
+        "slug": "restaurant-delivery-packaging-guide",
+        "title": "Restaurant Delivery Packaging Guide: How to Cut Costs and Reduce Refunds",
+        "description": "Learn how to choose the right delivery packaging that protects food quality, reduces refund rates, and keeps your per-order costs under control.",
+        "date": "2026-12-16",
+        "reading_time": "7 min",
+        "excerpt": "Packaging is the hidden cost that makes or breaks delivery profitability. The wrong containers lead to refunds, bad reviews, and wasted money. Here's how to get it right.",
+        "content": """
+<p>Every restaurant owner obsesses over commission rates, but there's another delivery cost that quietly drains profits: packaging. The wrong containers leak, crush, and steam food into a soggy mess &mdash; leading to refunds, bad reviews, and customers who never order again.</p>
+
+<p>The right packaging protects food quality, reduces your refund rate, and can actually lower your per-order cost when you choose strategically. Here's how to build a delivery packaging system that works for your bottom line.</p>
+
+<h2>Why Packaging Matters More Than You Think</h2>
+
+<p>Packaging affects three parts of your delivery P&amp;L at once:</p>
+
+<ul>
+    <li><strong>Direct cost:</strong> Containers, bags, utensils, napkins, and labels typically run $1.50-3.50 per order</li>
+    <li><strong>Refund rate:</strong> Poor packaging is the leading cause of "food quality" complaints, which trigger automatic refunds on most platforms</li>
+    <li><strong>Repeat orders:</strong> Food that arrives looking and tasting great brings customers back &mdash; food that arrives soggy doesn't</li>
+</ul>
+
+<p>A restaurant spending $2.00 per order on packaging but losing $4.00 per order to packaging-related refunds is actually spending $6.00 on packaging. Upgrading to $2.75 containers that cut refunds in half saves money overall.</p>
+
+<h2>Matching Containers to Food Types</h2>
+
+<p>The biggest packaging mistake is using one container for everything. Different foods need different solutions.</p>
+
+<h3>Hot Entrees and Mains</h3>
+<p>Use vented containers for fried items (fries, wings, fried chicken) to prevent steam from making crispy food soggy. Use sealed, insulated containers for saucy dishes, soups, and stews. Separating sauces into small sealed cups and letting customers add them on arrival keeps food at its best.</p>
+
+<h3>Salads and Cold Items</h3>
+<p>Clear containers let customers see the food quality. Keep dressings, croutons, and toppings in separate compartments or small cups so salads stay fresh and crisp during transit.</p>
+
+<h3>Beverages</h3>
+<p>Drinks are the most common source of spill complaints. Use sealed lids with tamper-evident seals, and always bag drinks separately from food. Consider whether the per-order margin on a $3 drink is worth the refund risk.</p>
+
+<h3>Desserts and Baked Goods</h3>
+<p>These items get damaged by shifting during transit. Use snug-fitting containers with dividers or inserts. For cakes and pastries, rigid boxes prevent crushing.</p>
+
+<h2>How to Reduce Packaging Costs Without Sacrificing Quality</h2>
+
+<p>Packaging cost per order adds up fast. A restaurant doing 50 delivery orders per day at $2.50 per order spends $3,750 per month on packaging alone. Here are practical ways to bring that number down.</p>
+
+<h3>Buy in Bulk from Wholesale Suppliers</h3>
+<p>Restaurant supply wholesalers offer 30-50% lower prices than retail or Amazon. Order your top 3-4 container types in bulk every 4-6 weeks. The upfront cost is higher, but the per-unit savings are substantial.</p>
+
+<h3>Standardize Your Container Sizes</h3>
+<p>Using 10 different container types increases waste and storage headaches. Most restaurants can get by with 3-4 sizes. Map your delivery menu items to these standard sizes, and design delivery-specific items around the containers you already stock.</p>
+
+<h3>Eliminate Unnecessary Extras</h3>
+<p>Do you include utensils with every order? Platforms now let customers opt out. Many customers eating at home have their own silverware. Condiment packets, extra napkins, and branded stickers all add up. Keep what customers value, cut what they throw away.</p>
+
+<h3>Test Before You Commit</h3>
+<p>Before ordering 1,000 of a new container, buy a small sample and test it. Send staff meals in the containers, leave them in a car for 20 minutes, then open them. Does the food still look good? Is it still the right temperature? A $50 sample order can prevent a $500 mistake.</p>
+
+<h2>Tamper-Evident Packaging: Protecting Against Refund Fraud</h2>
+
+<p>Tamper-evident seals &mdash; stickers or bags that show if someone opened the food &mdash; serve two purposes. They reassure customers that their food wasn't touched during delivery, and they make fraudulent "missing item" claims harder to file.</p>
+
+<p>Options range from simple sticker seals ($0.02-0.05 each) to stapled bag tops (essentially free) to branded tamper-evident bags ($0.15-0.30 each). Even the cheapest option can reduce refund disputes.</p>
+
+<h2>Eco-Friendly Packaging: Worth the Premium?</h2>
+
+<p>Sustainable packaging (compostable containers, paper-based materials, plant-fiber bowls) costs 20-40% more than standard plastic or foam. Whether it's worth it depends on your customer base.</p>
+
+<p>In urban markets with environmentally conscious diners, eco-friendly packaging can be a competitive advantage that justifies slightly higher delivery prices. In price-sensitive markets, the premium may not translate into more orders or higher ratings.</p>
+
+<p>If you switch, do it gradually. Replace your highest-volume container first, measure the cost impact for a month, and decide whether to continue before converting everything.</p>
+
+<h2>Tracking What Works</h2>
+
+<p>The only way to know if your packaging strategy is working is to measure the results. Track these metrics monthly:</p>
+
+<ul>
+    <li><strong>Packaging cost per order:</strong> Total packaging spend divided by delivery order count</li>
+    <li><strong>Refund rate by reason:</strong> What percentage of refunds cite food quality, missing items, or spills?</li>
+    <li><strong>Delivery rating trend:</strong> Are your platform ratings improving after packaging changes?</li>
+    <li><strong>Per-item profitability:</strong> Some items may become profitable or unprofitable depending on packaging cost</li>
+</ul>
+
+<p><a href="/landing" class="text-brand-600 hover:underline">DeliveryMargin</a> tracks your per-order costs including packaging, and correlates them with refund rates and profitability &mdash; so you can see exactly which packaging decisions are saving you money and which ones need a rethink.</p>
+
+<h2>A Simple Packaging Audit You Can Do Today</h2>
+
+<p>Pull up your last 30 days of delivery refunds. How many were for food quality, spills, or missing items? Those are likely packaging-related. Now calculate what those refunds cost you. If the number is higher than a packaging upgrade would cost, the decision is clear.</p>
+
+<p>Next, order your top 5 delivery items as a customer would receive them. Leave them sitting for 15 minutes (simulating delivery time) and evaluate the result honestly. Is the food still appetizing? Would you order again?</p>
+
+<p>These two steps take less than an hour and often reveal hundreds of dollars in monthly savings. <a href="/register" class="text-brand-600 hover:underline font-semibold">Try DeliveryMargin free</a> to automate this tracking and get per-order packaging cost insights across every platform you use.</p>
+""",
+        "faqs": [
+            {"q": "How much should a restaurant spend on delivery packaging per order?", "a": "Most restaurants spend $1.50-3.50 per delivery order on packaging, including containers, bags, utensils, and labels. The ideal amount depends on your menu type and average order value. The goal is to spend enough to protect food quality and prevent refunds, without overspending on extras customers don't need. Track your packaging cost as a percentage of order value — keeping it under 8-10% is a good benchmark."},
+            {"q": "What is the best packaging for restaurant delivery food?", "a": "The best delivery packaging depends on the food type. Use vented containers for fried items to prevent sogginess, sealed insulated containers for soups and saucy dishes, and separate compartments for salads and dressings. Tamper-evident seals reduce refund fraud. The most important rule: never use one container type for everything. Match the container to the food for the best customer experience and lowest refund rate."},
+            {"q": "How can restaurants reduce delivery refunds caused by packaging?", "a": "Start by identifying which refunds are packaging-related — look for complaints about food quality, spills, temperature, and missing items. Then upgrade containers for your most-refunded items first: use leak-proof lids for saucy dishes, vented containers for fried foods, and tamper-evident seals for every order. Test your packaging by ordering your own food and leaving it for 15-20 minutes before opening. Even small improvements can cut refund rates significantly."}
+        ]
+    },
 ]
