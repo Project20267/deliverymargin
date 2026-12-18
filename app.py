@@ -285,6 +285,10 @@ async def dashboard(request: Request, db: Session = Depends(get_db)):
         "trial_days": get_trial_days_remaining(user),
         "is_trial": user.plan == "trial",
         "is_active": is_subscription_active(user),
+        "show_upgrade_popup": user.plan == "trial" and get_trial_days_remaining(user) <= 2,
+        "upgrade_title": "Your trial ends soon!" if get_trial_days_remaining(user) > 0 else "Your trial has ended",
+        "upgrade_message": f"Only {get_trial_days_remaining(user)} day{'s' if get_trial_days_remaining(user) != 1 else ''} left. Subscribe now to keep all your data." if get_trial_days_remaining(user) > 0 else "Subscribe now to continue using DeliveryMargin and keep all your data.",
+        "upgrade_emoji": "\u23f0" if get_trial_days_remaining(user) > 0 else "\U0001f512",
     })
 
 

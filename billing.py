@@ -10,7 +10,7 @@ APP_URL = os.getenv("APP_URL", "https://deliverymargin.onrender.com")
 
 stripe.api_key = STRIPE_SECRET_KEY
 
-TRIAL_DAYS = 14
+TRIAL_DAYS = 7
 
 STARTER_PRICE_ID = os.getenv("DM_STARTER_PRICE_ID", "")
 PRO_PRICE_ID = os.getenv("DM_PRO_PRICE_ID", "")
@@ -169,6 +169,7 @@ def create_checkout_session(user, plan_key: str, db=None) -> str | None:
         payment_method_types=["card"],
         line_items=line_items,
         mode="subscription",
+        allow_promotion_codes=True,
         success_url=f"{APP_URL}/billing/success?session_id={{CHECKOUT_SESSION_ID}}",
         cancel_url=f"{APP_URL}/billing",
         metadata={"user_id": str(user.id), "plan": plan_key},
