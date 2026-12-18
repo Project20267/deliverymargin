@@ -1,5 +1,6 @@
 import os
 import uuid
+import secrets
 from datetime import datetime, timezone, timedelta
 from contextlib import asynccontextmanager
 from collections import defaultdict
@@ -73,8 +74,71 @@ async def security_headers(request, call_next):
         response.headers["Cache-Control"] = "public, max-age=3600"
     return response
 
+from starlette.responses import HTMLResponse as _HTMLResp
+from starlette.types import ASGIApp, Receive, Scope, Send
+from urllib.parse import parse_qs as _parse_qs
+
+class _CSRFMiddleware:
+    def __init__(self, app: ASGIApp):
+        self.app = app
+    async def __call__(self, scope: Scope, receive: Receive, send: Send):
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+        req = Request(scope, receive)
+        needs_cookie = "csrf_token" not in req.cookies
+        new_token = secrets.token_hex(32) if needs_cookie else None
+        if req.method in ("POST", "PUT", "DELETE", "PATCH"):
+            ct = req.headers.get("content-type", "")
+            path = req.url.path
+            if not ("/webhook" in path or path.startswith("/api/") or "application/json" in ct):
+                csrf_cookie = req.cookies.get("csrf_token", "")
+                if csrf_cookie:
+                    form_token = ""
+                    if "application/x-www-form-urlencoded" in ct:
+                        body = await req.body()
+                        params = _parse_qs(body.decode("utf-8", errors="replace"))
+                        form_token = params.get("csrf_token", [""])[0]
+                    elif "multipart/form-data" in ct:
+                        body = await req.body()
+                        idx = body.find(b'name="csrf_token"')
+                        if idx >= 0:
+                            rest = body[idx:]
+                            nl = rest.find(b"\r\n\r\n")
+                            if nl >= 0:
+                                val_end = rest.find(b"\r\n", nl + 4)
+                                if val_end >= 0:
+                                    form_token = rest[nl + 4:val_end].decode("utf-8", errors="replace")
+                    if form_token != csrf_cookie:
+                        resp = _HTMLResp("CSRF validation failed", status_code=403)
+                        await resp(scope, receive, send)
+                        return
+        actual_receive = receive
+        if hasattr(req, "_body"):
+            cached = req._body
+            async def actual_receive():
+                return {"type": "http.request", "body": cached, "more_body": False}
+        if needs_cookie:
+            async def send_with_cookie(message):
+                if message["type"] == "http.response.start":
+                    headers = list(message.get("headers", []))
+                    cookie = f"csrf_token={new_token}; Path=/; Max-Age=86400; SameSite=Lax"
+                    headers.append((b"set-cookie", cookie.encode()))
+                    message = {**message, "headers": headers}
+                await send(message)
+            await self.app(scope, actual_receive, send_with_cookie)
+        else:
+            await self.app(scope, actual_receive, send)
+
+def _csrf_context(request: Request):
+    token = request.cookies.get("csrf_token")
+    if not token:
+        token = secrets.token_hex(32)
+    return {"csrf_token": token}
+
 app.mount("/static", StaticFiles(directory=os.path.join(os.path.dirname(__file__), "static")), name="static")
-templates = Jinja2Templates(directory=os.path.join(os.path.dirname(__file__), "templates"))
+templates = Jinja2Templates(directory=os.path.join(os.path.dirname(__file__), "templates"), context_processors=[_csrf_context])
+app.add_middleware(_CSRFMiddleware)
 templates.env.globals["ga_id"] = os.environ.get("GA_MEASUREMENT_ID", "")
 
 
@@ -92,7 +156,7 @@ def get_current_user(request: Request, db: Session):
 
 @app.exception_handler(404)
 async def custom_404(request: Request, exc):
-    return templates.TemplateResponse("404.html", {"request": request, "app_name": "DeliveryMargin"}, status_code=404)
+    return templates.TemplateResponse(request, "404.html", {"app_name": "DeliveryMargin"}, status_code=404)
 
 
 # --- RSS Feed ---
@@ -117,14 +181,24 @@ async def robots_txt():
 @app.get("/sitemap.xml", include_in_schema=False)
 async def sitemap():
     base = os.environ.get("APP_URL", os.environ.get("BASE_URL", "https://deliverymargin.onrender.com")).rstrip("/")
-    urls = [
-        f"<url><loc>{base}/landing</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>",
-        f"<url><loc>{base}/blog</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>",
-    ]
+    urls = [("/landing", "1.0", "weekly", None), ("/blog", "0.8", "weekly", None)]
     for a in BLOG_ARTICLES:
-        urls.append(f"<url><loc>{base}/blog/{a['slug']}</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>")
-    xml = f"""<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{''.join(urls)}</urlset>"""
+        urls.append((f"/blog/{a['slug']}", "0.8", "monthly", a.get("date")))
+    urls.append(("/feed.xml", "0.3", "weekly", None))
+    xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+    for path, pri, freq, lastmod in urls:
+        xml += f"  <url><loc>{base}{path}</loc><priority>{pri}</priority><changefreq>{freq}</changefreq>"
+        if lastmod:
+            xml += f"<lastmod>{lastmod}</lastmod>"
+        xml += "</url>\n"
+    xml += "</urlset>"
     return Response(content=xml, media_type="application/xml")
+
+INDEXNOW_KEY = "f7d3a2b1c9e845608d2f1a3b5c7e9d0f"
+
+@app.get(f"/{INDEXNOW_KEY}.txt", include_in_schema=False)
+async def indexnow_key():
+    return Response(content=INDEXNOW_KEY, media_type="text/plain")
 
 
 # --- Landing ---
@@ -136,13 +210,13 @@ async def root():
 @app.get("/landing", response_class=HTMLResponse)
 async def landing(request: Request):
     _base = os.environ.get("APP_URL", os.environ.get("BASE_URL", "https://deliverymargin.onrender.com")).rstrip("/")
-    return templates.TemplateResponse("landing.html", {"request": request, "plans": PLANS, "base_url": _base})
+    return templates.TemplateResponse(request, "landing.html", {"plans": PLANS, "base_url": _base})
 
 
 @app.get("/pricing", response_class=HTMLResponse)
 async def pricing_page(request: Request):
     _base = os.environ.get("APP_URL", os.environ.get("BASE_URL", "https://deliverymargin.onrender.com")).rstrip("/")
-    return templates.TemplateResponse("pricing.html", {"request": request, "base_url": _base})
+    return templates.TemplateResponse(request, "pricing.html", {"base_url": _base})
 
 
 @app.post("/subscribe-email")
@@ -169,7 +243,8 @@ async def api_subscribe(request: Request, db: Session = Depends(get_db)):
     email = (body.get("email") or "").strip().lower()
     if not email or "@" not in email or "." not in email:
         return JSONResponse({"ok": False, "message": "Invalid email"}, status_code=400)
-    if not _check_rate_limit(f"subscribe:{email}"):
+    client_ip = request.client.host if request.client else "unknown"
+    if not _check_rate_limit(f"subscribe:{client_ip}"):
         return JSONResponse({"ok": False, "message": "Too many requests. Please try again later."}, status_code=429)
     existing = db.query(Subscriber).filter(Subscriber.email == email).first()
     if not existing:
@@ -189,15 +264,15 @@ async def api_subscribe(request: Request, db: Session = Depends(get_db)):
 # --- Auth ---
 @app.get("/register", response_class=HTMLResponse)
 async def register_page(request: Request):
-    return templates.TemplateResponse("register.html", {"request": request})
+    return templates.TemplateResponse(request, "register.html")
 
 
 @app.post("/register")
 async def register(request: Request, email: str = Form(...), password: str = Form(...), restaurant_name: str = Form(""), db: Session = Depends(get_db)):
     if len(password) < 8:
-        return templates.TemplateResponse("register.html", {"request": request, "error": "Password must be at least 8 characters"})
+        return templates.TemplateResponse(request, "register.html", {"error": "Password must be at least 8 characters"})
     if db.query(User).filter(User.email == email).first():
-        return templates.TemplateResponse("register.html", {"request": request, "error": "Email already registered"})
+        return templates.TemplateResponse(request, "register.html", {"error": "Email already registered"})
     hashed = bcrypt.hashpw(password.encode(), bcrypt.gensalt()).decode()
     user = User(
         email=email,
@@ -223,14 +298,17 @@ async def register(request: Request, email: str = Form(...), password: str = For
 
 @app.get("/login", response_class=HTMLResponse)
 async def login_page(request: Request):
-    return templates.TemplateResponse("login.html", {"request": request})
+    return templates.TemplateResponse(request, "login.html")
 
 
 @app.post("/login")
 async def login(request: Request, email: str = Form(...), password: str = Form(...), db: Session = Depends(get_db)):
+    client_ip = request.client.host if request.client else "unknown"
+    if not _check_rate_limit(f"login:{client_ip}", max_requests=5, window=300):
+        return templates.TemplateResponse(request, "login.html", {"error": "Too many login attempts. Please try again later."}, status_code=429)
     user = db.query(User).filter(User.email == email).first()
     if not user or not bcrypt.checkpw(password.encode(), user.password_hash.encode()):
-        return templates.TemplateResponse("login.html", {"request": request, "error": "Invalid email or password"})
+        return templates.TemplateResponse(request, "login.html", {"error": "Invalid email or password"})
     token = serializer.dumps({"user_id": user.id})
     resp = RedirectResponse("/dashboard", status_code=303)
     resp.set_cookie("session_token", token, httponly=True, samesite="lax", max_age=86400 * 30, secure=True)
@@ -277,8 +355,7 @@ async def dashboard(request: Request, db: Session = Depends(get_db)):
             "margin": p_margin,
         })
 
-    return templates.TemplateResponse("dashboard.html", {
-        "request": request,
+    return templates.TemplateResponse(request, "dashboard.html", {
         "user": user,
         "platforms": platforms,
         "orders": orders,
@@ -308,8 +385,8 @@ async def platforms_page(request: Request, db: Session = Depends(get_db)):
     if not user:
         return RedirectResponse("/login", status_code=303)
     platforms = db.query(DeliveryPlatform).filter(DeliveryPlatform.user_id == user.id).all()
-    return templates.TemplateResponse("platforms.html", {
-        "request": request, "user": user, "platforms": platforms,
+    return templates.TemplateResponse(request, "platforms.html", {
+        "user": user, "platforms": platforms,
         "presets": PLATFORM_PRESETS, "is_active": is_subscription_active(user),
     })
 
@@ -356,8 +433,8 @@ async def orders_page(request: Request, db: Session = Depends(get_db)):
         return RedirectResponse("/login", status_code=303)
     orders = db.query(DeliveryOrder).filter(DeliveryOrder.user_id == user.id).order_by(desc(DeliveryOrder.created_at)).all()
     platforms = db.query(DeliveryPlatform).filter(DeliveryPlatform.user_id == user.id).all()
-    return templates.TemplateResponse("orders.html", {
-        "request": request, "user": user, "orders": orders, "platforms": platforms,
+    return templates.TemplateResponse(request, "orders.html", {
+        "user": user, "orders": orders, "platforms": platforms,
         "is_active": is_subscription_active(user),
     })
 
@@ -451,8 +528,8 @@ async def menu_page(request: Request, db: Session = Depends(get_db)):
             "suggested_price": round(item.food_cost / 0.25, 2) if item.food_cost > 0 else 0,
         })
 
-    return templates.TemplateResponse("menu.html", {
-        "request": request, "user": user, "menu_analysis": menu_analysis,
+    return templates.TemplateResponse(request, "menu.html", {
+        "user": user, "menu_analysis": menu_analysis,
         "avg_commission": avg_commission, "is_active": is_subscription_active(user),
     })
 
@@ -492,8 +569,8 @@ async def billing_page(request: Request, db: Session = Depends(get_db)):
     user = get_current_user(request, db)
     if not user:
         return RedirectResponse("/login", status_code=303)
-    return templates.TemplateResponse("billing.html", {
-        "request": request, "user": user, "plans": PLANS,
+    return templates.TemplateResponse(request, "billing.html", {
+        "user": user, "plans": PLANS,
         "stripe_configured": is_stripe_configured(),
         "trial_days": get_trial_days_remaining(user),
         "is_trial": user.plan == "trial",
@@ -517,7 +594,7 @@ async def billing_success(request: Request, db: Session = Depends(get_db)):
     user = get_current_user(request, db)
     if not user:
         return RedirectResponse("/login", status_code=303)
-    return templates.TemplateResponse("billing_success.html", {"request": request, "user": user})
+    return templates.TemplateResponse(request, "billing_success.html", {"user": user})
 
 
 @app.post("/billing/portal")
@@ -568,7 +645,7 @@ async def stripe_webhook(request: Request, db: Session = Depends(get_db)):
 # --- Blog ---
 @app.get("/blog", response_class=HTMLResponse)
 async def blog_index(request: Request):
-    return templates.TemplateResponse("blog_index.html", {"request": request, "articles": BLOG_ARTICLES})
+    return templates.TemplateResponse(request, "blog_index.html", {"articles": BLOG_ARTICLES})
 
 
 @app.get("/blog/{slug}", response_class=HTMLResponse)
@@ -576,7 +653,7 @@ async def blog_article(request: Request, slug: str):
     article = next((a for a in BLOG_ARTICLES if a["slug"] == slug), None)
     if not article:
         raise HTTPException(status_code=404)
-    return templates.TemplateResponse("blog_base.html", {"request": request, "article": article})
+    return templates.TemplateResponse(request, "blog_base.html", {"article": article})
 
 
 # --- Legal pages ---
@@ -587,17 +664,17 @@ async def health_check():
 
 @app.get("/privacy", response_class=HTMLResponse)
 async def privacy(request: Request):
-    return templates.TemplateResponse("privacy.html", {"request": request})
+    return templates.TemplateResponse(request, "privacy.html")
 
 
 @app.get("/terms", response_class=HTMLResponse)
 async def terms(request: Request):
-    return templates.TemplateResponse("terms.html", {"request": request})
+    return templates.TemplateResponse(request, "terms.html")
 
 
 @app.get("/legal", response_class=HTMLResponse)
 async def legal(request: Request):
-    return templates.TemplateResponse("legal.html", {"request": request})
+    return templates.TemplateResponse(request, "legal.html")
 
 
 @app.get("/google3e33b48ae463ebde.html", include_in_schema=False)
