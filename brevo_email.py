@@ -1,3 +1,4 @@
+import html
 import os
 import json
 import logging
@@ -31,7 +32,7 @@ def _brevo_request(endpoint: str, payload: dict) -> dict | None:
 
 
 def send_welcome_email(to_email: str, app_name: str, app_url: str):
-    html = f"""
+    html_body = f"""
     <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;padding:20px">
       <h1 style="color:#1a1a1a;font-size:24px">Welcome to {app_name}!</h1>
       <p style="color:#333;font-size:16px;line-height:1.6">
@@ -66,12 +67,12 @@ def send_welcome_email(to_email: str, app_name: str, app_url: str):
         "sender": {"name": app_name, "email": SENDER_EMAIL},
         "to": [{"email": to_email}],
         "subject": f"Welcome to {app_name} — Let's get started!",
-        "htmlContent": html,
+        "htmlContent": html_body,
     })
 
 
 def send_tips_email(to_email: str, app_name: str, app_url: str):
-    html = f"""
+    html_body = f"""
     <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;padding:20px">
       <h1 style="color:#1a1a1a;font-size:24px">3 Quick Wins for Your Business</h1>
       <p style="color:#333;font-size:16px;line-height:1.6">
@@ -110,13 +111,13 @@ def send_tips_email(to_email: str, app_name: str, app_url: str):
         "sender": {"name": app_name, "email": SENDER_EMAIL},
         "to": [{"email": to_email}],
         "subject": f"3 quick wins to save money with {app_name}",
-        "htmlContent": html,
+        "htmlContent": html_body,
         "scheduledAt": scheduled,
     })
 
 
 def send_trial_reminder(to_email: str, app_name: str, app_url: str):
-    html = f"""
+    html_body = f"""
     <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;padding:20px">
       <h1 style="color:#1a1a1a;font-size:24px">Your free trial is waiting</h1>
       <p style="color:#333;font-size:16px;line-height:1.6">
@@ -152,18 +153,18 @@ def send_trial_reminder(to_email: str, app_name: str, app_url: str):
         "sender": {"name": app_name, "email": SENDER_EMAIL},
         "to": [{"email": to_email}],
         "subject": f"Your {app_name} free trial is still waiting",
-        "htmlContent": html,
+        "htmlContent": html_body,
         "scheduledAt": scheduled,
     })
 
 
 def send_contact_email(from_email: str, name: str, message: str, app_name: str):
-    html = f"""
+    html_body = f"""
     <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;padding:20px">
       <h2 style="color:#1a1a1a">New message from {app_name}</h2>
-      <p><strong>From:</strong> {name} ({from_email})</p>
+      <p><strong>From:</strong> {html.escape(name)} ({html.escape(from_email)})</p>
       <p><strong>Message:</strong></p>
-      <div style="background:#f5f5f5;padding:15px;border-radius:8px;white-space:pre-wrap">{message}</div>
+      <div style="background:#f5f5f5;padding:15px;border-radius:8px;white-space:pre-wrap">{html.escape(message)}</div>
     </div>
     """
     return _brevo_request("smtp/email", {
@@ -171,7 +172,7 @@ def send_contact_email(from_email: str, name: str, message: str, app_name: str):
         "to": [{"email": SENDER_EMAIL, "name": SENDER_NAME}],
         "replyTo": {"email": from_email, "name": name},
         "subject": f"[{app_name}] Contact from {name}",
-        "htmlContent": html,
+        "htmlContent": html_body,
     })
 
 

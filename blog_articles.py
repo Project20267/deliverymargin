@@ -289,7 +289,7 @@ ARTICLES = [
 """,
     },
     {
-        "slug": "delivery-menu-pricing-strategy",
+        "slug": "delivery-menu-pricing-guide-2027",
         "title": "How to Price Your Delivery Menu: The Complete Restaurant Guide for 2027",
         "description": "Should you charge more for delivery than dine-in? Learn the exact pricing strategies top restaurants use to stay profitable on third-party delivery platforms.",
         "date": "2026-12-10",
