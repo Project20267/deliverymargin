@@ -135,12 +135,14 @@ async def root():
 
 @app.get("/landing", response_class=HTMLResponse)
 async def landing(request: Request):
-    return templates.TemplateResponse("landing.html", {"request": request, "plans": PLANS})
+    _base = os.environ.get("APP_URL", os.environ.get("BASE_URL", "https://deliverymargin.onrender.com")).rstrip("/")
+    return templates.TemplateResponse("landing.html", {"request": request, "plans": PLANS, "base_url": _base})
 
 
 @app.get("/pricing", response_class=HTMLResponse)
 async def pricing_page(request: Request):
-    return templates.TemplateResponse("pricing.html", {"request": request, "base_url": ""})
+    _base = os.environ.get("APP_URL", os.environ.get("BASE_URL", "https://deliverymargin.onrender.com")).rstrip("/")
+    return templates.TemplateResponse("pricing.html", {"request": request, "base_url": _base})
 
 
 @app.post("/subscribe-email")
