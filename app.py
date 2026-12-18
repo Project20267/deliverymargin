@@ -117,7 +117,7 @@ async def sitemap():
 # --- Landing ---
 @app.get("/", include_in_schema=False)
 async def root():
-    return RedirectResponse("/landing")
+    return RedirectResponse("/landing", status_code=303)
 
 
 @app.get("/landing", response_class=HTMLResponse)
@@ -215,7 +215,7 @@ async def login(request: Request, email: str = Form(...), password: str = Form(.
 
 @app.get("/logout")
 async def logout():
-    resp = RedirectResponse("/landing")
+    resp = RedirectResponse("/landing", status_code=303)
     resp.delete_cookie("session_token")
     return resp
 
@@ -225,7 +225,7 @@ async def logout():
 async def dashboard(request: Request, db: Session = Depends(get_db)):
     user = get_current_user(request, db)
     if not user:
-        return RedirectResponse("/login")
+        return RedirectResponse("/login", status_code=303)
 
     platforms = db.query(DeliveryPlatform).filter(DeliveryPlatform.user_id == user.id).all()
     orders = db.query(DeliveryOrder).filter(DeliveryOrder.user_id == user.id).order_by(desc(DeliveryOrder.created_at)).limit(50).all()
@@ -278,7 +278,7 @@ async def dashboard(request: Request, db: Session = Depends(get_db)):
 async def platforms_page(request: Request, db: Session = Depends(get_db)):
     user = get_current_user(request, db)
     if not user:
-        return RedirectResponse("/login")
+        return RedirectResponse("/login", status_code=303)
     platforms = db.query(DeliveryPlatform).filter(DeliveryPlatform.user_id == user.id).all()
     return templates.TemplateResponse("platforms.html", {
         "request": request, "user": user, "platforms": platforms,
@@ -299,7 +299,7 @@ async def add_platform(
 ):
     user = get_current_user(request, db)
     if not user:
-        return RedirectResponse("/login")
+        return RedirectResponse("/login", status_code=303)
 
     limit = check_trial_limit(user, db, "platform")
     if not limit["allowed"]:
@@ -325,7 +325,7 @@ async def add_platform(
 async def orders_page(request: Request, db: Session = Depends(get_db)):
     user = get_current_user(request, db)
     if not user:
-        return RedirectResponse("/login")
+        return RedirectResponse("/login", status_code=303)
     orders = db.query(DeliveryOrder).filter(DeliveryOrder.user_id == user.id).order_by(desc(DeliveryOrder.created_at)).all()
     platforms = db.query(DeliveryPlatform).filter(DeliveryPlatform.user_id == user.id).all()
     return templates.TemplateResponse("orders.html", {
@@ -350,7 +350,7 @@ async def add_order(
 ):
     user = get_current_user(request, db)
     if not user:
-        return RedirectResponse("/login")
+        return RedirectResponse("/login", status_code=303)
 
     limit = check_trial_limit(user, db, "order")
     if not limit["allowed"]:
@@ -400,7 +400,7 @@ async def add_order(
 async def menu_page(request: Request, db: Session = Depends(get_db)):
     user = get_current_user(request, db)
     if not user:
-        return RedirectResponse("/login")
+        return RedirectResponse("/login", status_code=303)
     items = db.query(MenuItem).filter(MenuItem.user_id == user.id).all()
     platforms = db.query(DeliveryPlatform).filter(DeliveryPlatform.user_id == user.id).all()
     avg_commission = sum(p.commission_pct for p in platforms) / len(platforms) if platforms else 25.0
@@ -442,7 +442,7 @@ async def add_menu_item(
 ):
     user = get_current_user(request, db)
     if not user:
-        return RedirectResponse("/login")
+        return RedirectResponse("/login", status_code=303)
 
     limit = check_trial_limit(user, db, "menu_item")
     if not limit["allowed"]:
@@ -463,7 +463,7 @@ async def add_menu_item(
 async def billing_page(request: Request, db: Session = Depends(get_db)):
     user = get_current_user(request, db)
     if not user:
-        return RedirectResponse("/login")
+        return RedirectResponse("/login", status_code=303)
     return templates.TemplateResponse("billing.html", {
         "request": request, "user": user, "plans": PLANS,
         "stripe_configured": is_stripe_configured(),
@@ -477,7 +477,7 @@ async def billing_page(request: Request, db: Session = Depends(get_db)):
 async def billing_checkout(request: Request, plan: str = Form(...), db: Session = Depends(get_db)):
     user = get_current_user(request, db)
     if not user:
-        return RedirectResponse("/login")
+        return RedirectResponse("/login", status_code=303)
     url = create_checkout_session(user, plan, db)
     if url:
         return RedirectResponse(url, status_code=303)
@@ -488,7 +488,7 @@ async def billing_checkout(request: Request, plan: str = Form(...), db: Session 
 async def billing_success(request: Request, db: Session = Depends(get_db)):
     user = get_current_user(request, db)
     if not user:
-        return RedirectResponse("/login")
+        return RedirectResponse("/login", status_code=303)
     return templates.TemplateResponse("billing_success.html", {"request": request, "user": user})
 
 
@@ -496,7 +496,7 @@ async def billing_success(request: Request, db: Session = Depends(get_db)):
 async def billing_portal(request: Request, db: Session = Depends(get_db)):
     user = get_current_user(request, db)
     if not user:
-        return RedirectResponse("/login")
+        return RedirectResponse("/login", status_code=303)
     url = create_portal_session(user)
     if url:
         return RedirectResponse(url, status_code=303)
