@@ -52,6 +52,7 @@ async def security_headers(request, call_next):
     response.headers["X-Frame-Options"] = "DENY"
     response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
     response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
+    response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
     path = request.url.path
     if path.startswith("/static/"):
         response.headers["Cache-Control"] = "public, max-age=2592000, immutable"
@@ -96,7 +97,7 @@ async def rss_feed():
 @app.get("/robots.txt", include_in_schema=False)
 async def robots_txt():
     base = os.environ.get("APP_URL", os.environ.get("BASE_URL", "https://deliverymargin.onrender.com")).rstrip("/")
-    content = f"User-agent: *\nAllow: /\nSitemap: {base}/sitemap.xml"
+    content = f"User-agent: *\nAllow: /landing\nAllow: /register\nAllow: /login\nAllow: /blog\nDisallow: /dashboard\nDisallow: /orders\nDisallow: /platforms\nDisallow: /menu\nDisallow: /billing\nDisallow: /settings\nDisallow: /api/\n\nSitemap: {base}/sitemap.xml"
     return Response(content=content, media_type="text/plain")
 
 
