@@ -2,6 +2,8 @@ import os
 import uuid
 from datetime import datetime, timezone
 from contextlib import asynccontextmanager
+from collections import defaultdict
+from time import time as _time
 
 from fastapi import FastAPI, Request, Depends, Form, HTTPException
 from fastapi.responses import HTMLResponse, RedirectResponse, JSONResponse, Response
@@ -42,6 +44,16 @@ PLATFORM_PRESETS = {
 @asynccontextmanager
 async def lifespan(a):
     yield
+
+_rate_limits = defaultdict(list)
+
+def _check_rate_limit(key: str, max_requests: int = 3, window: int = 300) -> bool:
+    now = _time()
+    _rate_limits[key] = [t for t in _rate_limits[key] if now - t < window]
+    if len(_rate_limits[key]) >= max_requests:
+        return False
+    _rate_limits[key].append(now)
+    return True
 
 app = FastAPI(title="DeliveryMargin", lifespan=lifespan)
 
@@ -154,6 +166,8 @@ async def api_subscribe(request: Request, db: Session = Depends(get_db)):
     email = (body.get("email") or "").strip().lower()
     if not email or "@" not in email or "." not in email:
         return JSONResponse({"ok": False, "message": "Invalid email"}, status_code=400)
+    if not _check_rate_limit(f"subscribe:{email}"):
+        return JSONResponse({"ok": False, "message": "Too many requests. Please try again later."}, status_code=429)
     existing = db.query(Subscriber).filter(Subscriber.email == email).first()
     if not existing:
         db.add(Subscriber(email=email, source=body.get("source", "landing")))
@@ -585,6 +599,8 @@ async def api_contact(request: Request):
     message = (body.get("message") or "").strip()
     if not email or "@" not in email or not message:
         return JSONResponse({"ok": False, "message": "Email and message are required"}, status_code=400)
+    if not _check_rate_limit(f"contact:{email}"):
+        return JSONResponse({"ok": False, "message": "Too many requests. Please try again later."}, status_code=429)
     try:
         from brevo_email import send_contact_email
         send_contact_email(email, name or "Visitor", message, "DeliveryMargin")

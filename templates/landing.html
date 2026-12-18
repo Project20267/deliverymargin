@@ -67,12 +67,21 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-16">
         <span class="text-xl font-bold text-brand-600">DeliveryMargin</span>
         <div class="flex items-center gap-4">
-            <a href="/blog" class="text-gray-600 hover:text-brand-600 text-sm font-medium">Blog</a>
-            <a href="/login" class="text-gray-600 hover:text-brand-600 text-sm font-medium">Login</a>
+            <a href="/blog" class="hidden md:inline text-gray-600 hover:text-brand-600 text-sm font-medium">Blog</a>
+            <a href="/login" class="hidden md:inline text-gray-600 hover:text-brand-600 text-sm font-medium">Login</a>
             <a href="/register" class="bg-brand-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-brand-700">Start Free Trial</a>
+            <button id="menu-toggle" class="md:hidden p-2 text-gray-600 hover:text-gray-900" aria-label="Toggle menu">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+            </button>
         </div>
     </div>
 </nav>
+<div id="mobile-menu" class="hidden md:hidden border-t border-gray-100 bg-white px-4 py-3 space-y-2">
+    <a href="#how-it-works" class="block py-2 text-sm text-gray-600 hover:text-brand-600">How it works</a>
+    <a href="#pricing" class="block py-2 text-sm text-gray-600 hover:text-brand-600">Pricing</a>
+    <a href="/blog" class="block py-2 text-sm text-gray-600 hover:text-brand-600">Blog</a>
+    <a href="/login" class="block py-2 text-sm text-gray-600 hover:text-brand-600">Login</a>
+</div>
 
 <!-- Hero -->
 <section class="bg-gradient-to-br from-brand-50 via-white to-rose-50 py-20">
@@ -430,6 +439,10 @@ document.getElementById('contact-form').addEventListener('submit',function(e){
     alert('Something went wrong. Please try again.');
   });
 });
+</script>
+<script>
+document.getElementById('menu-toggle').addEventListener('click',function(){document.getElementById('mobile-menu').classList.toggle('hidden');});
+document.querySelectorAll('#mobile-menu a').forEach(function(a){a.addEventListener('click',function(){document.getElementById('mobile-menu').classList.add('hidden');});});
 </script>
 </body>
 </html>
