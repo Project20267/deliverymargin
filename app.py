@@ -206,6 +206,13 @@ async def register(request: Request, email: str = Form(...), password: str = For
     db.add(user)
     db.commit()
     notify_new_signup(email, restaurant_name, "DeliveryMargin")
+    try:
+        from brevo_email import send_trial_onboarding, add_contact
+        _base = os.environ.get("APP_URL", os.environ.get("BASE_URL", "https://deliverymargin.onrender.com"))
+        send_trial_onboarding(email, restaurant_name, "DeliveryMargin", _base)
+        add_contact(email, "DeliveryMargin")
+    except Exception:
+        pass
     token = serializer.dumps({"user_id": user.id})
     resp = RedirectResponse("/dashboard", status_code=303)
     resp.set_cookie("session_token", token, httponly=True, samesite="lax", max_age=86400 * 30, secure=True)
@@ -629,6 +636,37 @@ async def admin_stats(key: str = ""):
         return JSONResponse({"app": "DeliveryMargin", "total_users": total_users, "total_subscribers": total_subs, "plans": plans, "signups_last_7_days": signups_7d, "signups_last_30_days": signups_30d})
     finally:
         db.close()
+
+
+@app.get("/cron/trial-emails")
+async def cron_trial_emails(key: str = ""):
+    if key != ADMIN_KEY:
+        return JSONResponse({"error": "Unauthorized"}, status_code=401)
+    from brevo_email import send_trial_ending_email, send_trial_expired_email
+    from billing import get_trial_days_remaining
+    db = SessionLocal()
+    sent = {"ending": 0, "expired": 0}
+    _base = os.environ.get("APP_URL", os.environ.get("BASE_URL", "https://deliverymargin.onrender.com"))
+    try:
+        now = datetime.now(timezone.utc)
+        trial_users = db.query(User).filter(User.plan == "trial").all()
+        for u in trial_users:
+            if not u.trial_ends_at:
+                continue
+            days_left = (u.trial_ends_at - now).days
+            name = u.restaurant_name or u.email
+            if days_left == 2:
+                send_trial_ending_email(u.email, name, 2, "DeliveryMargin", _base)
+                sent["ending"] += 1
+            elif days_left == 1:
+                send_trial_ending_email(u.email, name, 1, "DeliveryMargin", _base)
+                sent["ending"] += 1
+            elif days_left <= 0:
+                send_trial_expired_email(u.email, name, "DeliveryMargin", _base, promo_code="LAUNCH20")
+                sent["expired"] += 1
+    finally:
+        db.close()
+    return JSONResponse({"status": "ok", "emails_sent": sent})
 
 
 if __name__ == "__main__":

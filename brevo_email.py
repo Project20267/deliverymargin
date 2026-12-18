@@ -176,6 +176,86 @@ def send_contact_email(from_email: str, name: str, message: str, app_name: str):
     })
 
 
+def send_trial_onboarding(to_email: str, user_name: str, app_name: str, app_url: str):
+    html_body = f"""
+    <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;padding:20px">
+      <h1 style="color:#1a1a1a;font-size:24px">Welcome to {app_name}, {html.escape(user_name)}!</h1>
+      <p style="color:#333;font-size:16px;line-height:1.6">Your 7-day free trial is now active. Here's how to get the most out of it:</p>
+      <div style="background:#f0fdf4;border-radius:12px;padding:20px;margin:20px 0">
+        <p style="color:#166534;font-size:15px;line-height:1.6;margin:0 0 12px"><strong>Step 1:</strong> Upload your first document or enter your data</p>
+        <p style="color:#166534;font-size:15px;line-height:1.6;margin:0 0 12px"><strong>Step 2:</strong> Let our AI analyze it (takes under 30 seconds)</p>
+        <p style="color:#166534;font-size:15px;line-height:1.6;margin:0"><strong>Step 3:</strong> Review insights and start saving money</p>
+      </div>
+      <div style="text-align:center;margin:30px 0">
+        <a href="{app_url}" style="background:#16a34a;color:#fff;padding:14px 28px;text-decoration:none;border-radius:8px;font-size:16px;font-weight:600">Go to My Dashboard</a>
+      </div>
+      <p style="color:#666;font-size:14px">Need help? Just reply to this email.</p>
+      <hr style="border:none;border-top:1px solid #eee;margin:30px 0">
+      <p style="color:#999;font-size:12px">You're receiving this because you created an account at {app_name}.</p>
+    </div>
+    """
+    return _brevo_request("smtp/email", {
+        "sender": {"name": app_name, "email": SENDER_EMAIL},
+        "to": [{"email": to_email}],
+        "subject": f"Your {app_name} trial is live — here's how to start",
+        "htmlContent": html_body,
+    })
+
+
+def send_trial_ending_email(to_email: str, user_name: str, days_left: int, app_name: str, app_url: str):
+    html_body = f"""
+    <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;padding:20px">
+      <h1 style="color:#1a1a1a;font-size:24px">Your {app_name} trial ends in {days_left} day{'s' if days_left != 1 else ''}</h1>
+      <p style="color:#333;font-size:16px;line-height:1.6">Hi {html.escape(user_name)}, your free trial is almost over. Subscribe now to:</p>
+      <ul style="color:#333;font-size:16px;line-height:1.8">
+        <li><strong>Keep all your data</strong> &mdash; everything you've entered stays safe</li>
+        <li><strong>Unlock unlimited usage</strong> &mdash; no more trial limits</li>
+        <li><strong>Save money</strong> &mdash; our users save an average of $1,200/month</li>
+      </ul>
+      <div style="text-align:center;margin:30px 0">
+        <a href="{app_url}/billing" style="background:#dc2626;color:#fff;padding:14px 28px;text-decoration:none;border-radius:8px;font-size:16px;font-weight:600">Subscribe Now</a>
+      </div>
+      <hr style="border:none;border-top:1px solid #eee;margin:30px 0">
+      <p style="color:#999;font-size:12px">You're receiving this because you created an account at {app_name}.</p>
+    </div>
+    """
+    return _brevo_request("smtp/email", {
+        "sender": {"name": app_name, "email": SENDER_EMAIL},
+        "to": [{"email": to_email}],
+        "subject": f"⏰ {days_left} day{'s' if days_left != 1 else ''} left on your {app_name} trial",
+        "htmlContent": html_body,
+    })
+
+
+def send_trial_expired_email(to_email: str, user_name: str, app_name: str, app_url: str, promo_code: str = ""):
+    promo_html = ""
+    if promo_code:
+        promo_html = f"""
+      <div style="background:#fef3c7;border:2px dashed #f59e0b;border-radius:12px;padding:20px;margin:20px 0;text-align:center">
+        <p style="color:#92400e;font-size:18px;font-weight:bold;margin:0 0 8px">Special offer: 20% off your first month!</p>
+        <p style="color:#92400e;font-size:14px;margin:0">Use code <strong style="font-size:20px;letter-spacing:2px">{html.escape(promo_code)}</strong> at checkout</p>
+      </div>"""
+    html_body = f"""
+    <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;padding:20px">
+      <h1 style="color:#1a1a1a;font-size:24px">Your {app_name} trial has ended</h1>
+      <p style="color:#333;font-size:16px;line-height:1.6">Hi {html.escape(user_name)}, your free trial has expired. But don't worry &mdash; all your data is still saved and waiting for you.</p>
+      {promo_html}
+      <p style="color:#333;font-size:16px;line-height:1.6">Subscribe today to pick up right where you left off:</p>
+      <div style="text-align:center;margin:30px 0">
+        <a href="{app_url}/billing" style="background:#16a34a;color:#fff;padding:14px 28px;text-decoration:none;border-radius:8px;font-size:16px;font-weight:600">View Plans &amp; Subscribe</a>
+      </div>
+      <hr style="border:none;border-top:1px solid #eee;margin:30px 0">
+      <p style="color:#999;font-size:12px">You're receiving this because you created an account at {app_name}.</p>
+    </div>
+    """
+    return _brevo_request("smtp/email", {
+        "sender": {"name": app_name, "email": SENDER_EMAIL},
+        "to": [{"email": to_email}],
+        "subject": f"Your {app_name} trial ended — here's a special offer",
+        "htmlContent": html_body,
+    })
+
+
 def add_contact(email: str, app_name: str):
     return _brevo_request("contacts", {
         "email": email,
