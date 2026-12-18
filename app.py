@@ -574,6 +574,22 @@ async def google_verify():
     return Response(content="google-site-verification: google3e33b48ae463ebde.html", media_type="text/html")
 
 
+@app.post("/api/contact")
+async def api_contact(request: Request):
+    body = await request.json()
+    email = (body.get("email") or "").strip().lower()
+    name = (body.get("name") or "").strip()
+    message = (body.get("message") or "").strip()
+    if not email or "@" not in email or not message:
+        return JSONResponse({"ok": False, "message": "Email and message are required"}, status_code=400)
+    try:
+        from brevo_email import send_contact_email
+        send_contact_email(email, name or "Visitor", message, "DeliveryMargin")
+    except Exception:
+        pass
+    return JSONResponse({"ok": True, "message": "Message sent! We'll get back to you soon."})
+
+
 if __name__ == "__main__":
     import uvicorn
     uvicorn.run(app, host="0.0.0.0", port=int(os.getenv("PORT", "8007")))

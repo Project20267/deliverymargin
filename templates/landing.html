@@ -398,9 +398,38 @@
     });
 })();
 </script>
-<a href="mailto:julesp.charrier75@gmail.com?subject=Question%20about%20DeliveryMargin" class="fixed bottom-6 right-6 bg-blue-600 hover:bg-blue-700 text-white px-4 py-3 rounded-full shadow-lg flex items-center gap-2 text-sm font-medium transition-colors z-50" title="Email us your question">
-  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
-  Need help?
-</a>
+<div id="help-widget" class="fixed bottom-6 right-6 z-50">
+  <div id="help-form" class="hidden mb-3 bg-white rounded-2xl shadow-2xl border border-gray-200 w-80 overflow-hidden">
+    <div class="bg-blue-600 text-white px-5 py-4 flex items-center justify-between">
+      <span class="font-semibold text-sm">Send us a message</span>
+      <button onclick="document.getElementById('help-form').classList.add('hidden')" class="text-white/80 hover:text-white text-lg leading-none">&times;</button>
+    </div>
+    <form id="contact-form" class="p-5 space-y-3">
+      <input type="text" name="name" placeholder="Your name" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
+      <input type="email" name="email" placeholder="Your email" required class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
+      <textarea name="message" placeholder="How can we help?" required rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none resize-none"></textarea>
+      <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-2.5 rounded-lg text-sm font-semibold transition-colors">Send message</button>
+    </form>
+  </div>
+  <button onclick="document.getElementById('help-form').classList.toggle('hidden')" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-3 rounded-full shadow-lg flex items-center gap-2 text-sm font-medium transition-colors ml-auto">
+    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+    Need help?
+  </button>
+</div>
+<script>
+document.getElementById('contact-form').addEventListener('submit',function(e){
+  e.preventDefault();
+  var f=this,btn=f.querySelector('button[type=submit]');
+  btn.textContent='Sending...';btn.disabled=true;
+  fetch('/api/contact',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+    name:f.name.value,email:f.email.value,message:f.message.value
+  })}).then(function(r){return r.json()}).then(function(d){
+    f.innerHTML='<div class="py-6 text-center"><p class="text-green-600 font-semibold text-lg">✓ Message sent!</p><p class="text-gray-500 text-sm mt-1">We\'ll get back to you soon.</p></div>';
+  }).catch(function(){
+    btn.textContent='Send message';btn.disabled=false;
+    alert('Something went wrong. Please try again.');
+  });
+});
+</script>
 </body>
 </html>

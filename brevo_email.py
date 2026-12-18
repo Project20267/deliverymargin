@@ -157,6 +157,24 @@ def send_trial_reminder(to_email: str, app_name: str, app_url: str):
     })
 
 
+def send_contact_email(from_email: str, name: str, message: str, app_name: str):
+    html = f"""
+    <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;padding:20px">
+      <h2 style="color:#1a1a1a">New message from {app_name}</h2>
+      <p><strong>From:</strong> {name} ({from_email})</p>
+      <p><strong>Message:</strong></p>
+      <div style="background:#f5f5f5;padding:15px;border-radius:8px;white-space:pre-wrap">{message}</div>
+    </div>
+    """
+    return _brevo_request("smtp/email", {
+        "sender": {"name": SENDER_NAME, "email": SENDER_EMAIL},
+        "to": [{"email": SENDER_EMAIL, "name": SENDER_NAME}],
+        "replyTo": {"email": from_email, "name": name},
+        "subject": f"[{app_name}] Contact from {name}",
+        "htmlContent": html,
+    })
+
+
 def add_contact(email: str, app_name: str):
     return _brevo_request("contacts", {
         "email": email,
