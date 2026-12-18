@@ -1,6 +1,6 @@
 import os
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 from contextlib import asynccontextmanager
 from collections import defaultdict
 from time import time as _time
@@ -31,6 +31,7 @@ from datetime import timedelta
 Base.metadata.create_all(bind=engine)
 
 SECRET_KEY = os.getenv("SECRET_KEY", "deliverymargin-dev-secret-key-change-in-prod")
+ADMIN_KEY = os.getenv("ADMIN_KEY", "foodtech-admin-2026")
 serializer = URLSafeSerializer(SECRET_KEY)
 
 PLATFORM_PRESETS = {
@@ -607,6 +608,23 @@ async def api_contact(request: Request):
     except Exception:
         pass
     return JSONResponse({"ok": True, "message": "Message sent! We'll get back to you soon."})
+
+
+@app.get("/admin/stats")
+async def admin_stats(key: str = ""):
+    if key != ADMIN_KEY:
+        return JSONResponse({"error": "Unauthorized"}, status_code=401)
+    db = SessionLocal()
+    try:
+        total_users = db.query(func.count(User.id)).scalar()
+        total_subs = db.query(func.count(Subscriber.id)).scalar()
+        plans = {p or "unknown": c for p, c in db.query(User.plan, func.count(User.id)).group_by(User.plan).all()}
+        today = datetime.now(timezone.utc).date()
+        signups_7d = db.query(func.count(User.id)).filter(User.created_at >= str(today - timedelta(days=7))).scalar()
+        signups_30d = db.query(func.count(User.id)).filter(User.created_at >= str(today - timedelta(days=30))).scalar()
+        return JSONResponse({"app": "DeliveryMargin", "total_users": total_users, "total_subscribers": total_subs, "plans": plans, "signups_last_7_days": signups_7d, "signups_last_30_days": signups_30d})
+    finally:
+        db.close()
 
 
 if __name__ == "__main__":
