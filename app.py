@@ -176,6 +176,8 @@ async def register_page(request: Request):
 
 @app.post("/register")
 async def register(request: Request, email: str = Form(...), password: str = Form(...), restaurant_name: str = Form(""), db: Session = Depends(get_db)):
+    if len(password) < 8:
+        return templates.TemplateResponse("register.html", {"request": request, "error": "Password must be at least 8 characters"})
     if db.query(User).filter(User.email == email).first():
         return templates.TemplateResponse("register.html", {"request": request, "error": "Email already registered"})
     hashed = bcrypt.hashpw(password.encode(), bcrypt.gensalt()).decode()
@@ -190,7 +192,7 @@ async def register(request: Request, email: str = Form(...), password: str = For
     notify_new_signup(email, restaurant_name, "DeliveryMargin")
     token = serializer.dumps({"user_id": user.id})
     resp = RedirectResponse("/dashboard", status_code=303)
-    resp.set_cookie("session_token", token, httponly=True, samesite="lax", max_age=86400 * 30)
+    resp.set_cookie("session_token", token, httponly=True, samesite="lax", max_age=86400 * 30, secure=True)
     return resp
 
 
@@ -206,7 +208,7 @@ async def login(request: Request, email: str = Form(...), password: str = Form(.
         return templates.TemplateResponse("login.html", {"request": request, "error": "Invalid email or password"})
     token = serializer.dumps({"user_id": user.id})
     resp = RedirectResponse("/dashboard", status_code=303)
-    resp.set_cookie("session_token", token, httponly=True, samesite="lax", max_age=86400 * 30)
+    resp.set_cookie("session_token", token, httponly=True, samesite="lax", max_age=86400 * 30, secure=True)
     return resp
 
 
