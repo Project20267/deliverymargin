@@ -83,6 +83,13 @@
     <a href="/login" class="block py-2 text-sm text-gray-600 hover:text-brand-600">Login</a>
 </div>
 
+<!-- Promo Banner -->
+<div id="promo-banner" class="bg-gradient-to-r from-amber-500 to-orange-500 text-white text-center py-2.5 px-4 text-sm font-semibold relative">
+    <span class="hidden sm:inline">🎉 Limited launch offer: <strong>20% off your first month</strong> with code <span class="bg-white/20 px-2 py-0.5 rounded font-mono tracking-wide cursor-pointer" onclick="navigator.clipboard.writeText('LAUNCH20');this.textContent='Copied!';setTimeout(()=>this.textContent='LAUNCH20',2000)">LAUNCH20</span> — Offer ends soon</span>
+    <span class="sm:hidden">🎉 20% off with code <span class="bg-white/20 px-1.5 py-0.5 rounded font-mono" onclick="navigator.clipboard.writeText('LAUNCH20');this.textContent='Copied!';setTimeout(()=>this.textContent='LAUNCH20',2000)">LAUNCH20</span></span>
+    <button onclick="this.parentElement.remove()" class="absolute right-2 top-1/2 -translate-y-1/2 text-white/70 hover:text-white text-lg leading-none">&times;</button>
+</div>
+
 <!-- Hero -->
 <section class="bg-gradient-to-br from-brand-50 via-white to-rose-50 py-20">
     <div class="max-w-4xl mx-auto px-4 text-center">
@@ -274,6 +281,7 @@
         <div class="bg-white/20 text-white rounded-lg p-4 font-semibold">Thank you! We'll be in touch.</div>
         {% else %}
         <form action="/subscribe-email" method="post" class="flex flex-col sm:flex-row gap-3 max-w-md mx-auto">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
             <input type="email" name="email" required placeholder="you@restaurant.com" class="flex-1 px-4 py-3 rounded-lg text-gray-900 placeholder:text-gray-400">
             <button type="submit" class="bg-white text-brand-600 font-semibold px-6 py-3 rounded-lg hover:bg-brand-50">Get Started</button>
         </form>
