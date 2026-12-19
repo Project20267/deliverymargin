@@ -29,6 +29,7 @@
 <div class="bg-white rounded-xl shadow-sm p-6">
     <h2 class="text-lg font-semibold mb-4">Add Delivery Platform</h2>
     <form action="/platforms/add" method="post" class="space-y-4">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
         <div class="grid md:grid-cols-2 gap-4">
             <div>
                 <label class="block text-sm font-medium text-gray-700 mb-1">Platform</label>

@@ -59,6 +59,9 @@ def _check_rate_limit(key: str, max_requests: int = 3, window: int = 300) -> boo
 
 app = FastAPI(title="DeliveryMargin", lifespan=lifespan)
 
+from api_routes import router as api_router
+app.include_router(api_router)
+
 @app.middleware("http")
 async def security_headers(request, call_next):
     response = await call_next(request)
