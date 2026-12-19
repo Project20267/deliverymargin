@@ -16,9 +16,17 @@
             <p class="text-green-700">Your subscription is active. Thank you!</p>
         </div>
         <form action="/billing/portal" method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
             <button class="bg-white border border-green-300 text-green-700 px-4 py-2 rounded-lg text-sm font-medium hover:bg-green-50">Manage Subscription</button>
         </form>
     </div>
+</div>
+{% endif %}
+
+{% if is_trial %}
+<div class="bg-gradient-to-r from-amber-50 to-yellow-50 border border-amber-300 rounded-xl p-4 mb-6 text-center">
+    <p class="text-amber-900 font-semibold">🎉 Launch offer: <span class="font-mono bg-amber-200/50 px-2 py-0.5 rounded tracking-wide">LAUNCH20</span> — 20% off your first month</p>
+    <p class="text-amber-700 text-sm mt-1">The code will be applied automatically at checkout</p>
 </div>
 {% endif %}
 
@@ -38,6 +46,7 @@
         </ul>
         {% if stripe_configured and (is_trial or not is_active) %}
         <form action="/billing/checkout" method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
             <input type="hidden" name="plan" value="{{ key }}">
             <button class="w-full py-3 rounded-lg font-semibold {% if key == 'pro' %}bg-brand-600 text-white hover:bg-brand-700{% else %}bg-gray-100 text-gray-800 hover:bg-gray-200{% endif %}">
                 Subscribe to {{ plan.name }}

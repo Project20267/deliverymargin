@@ -189,6 +189,9 @@ def send_trial_onboarding(to_email: str, user_name: str, app_name: str, app_url:
       <div style="text-align:center;margin:30px 0">
         <a href="{app_url}" style="background:#16a34a;color:#fff;padding:14px 28px;text-decoration:none;border-radius:8px;font-size:16px;font-weight:600">Go to My Dashboard</a>
       </div>
+      <div style="background:#fef3c7;border-radius:8px;padding:12px 16px;margin:20px 0;border:1px solid #fcd34d">
+        <p style="color:#92400e;font-size:14px;margin:0">🎉 <strong>Launch offer:</strong> Use code <strong style="font-family:monospace;letter-spacing:1px">LAUNCH20</strong> for 20% off when you upgrade.</p>
+      </div>
       <p style="color:#666;font-size:14px">Need help? Just reply to this email.</p>
       <hr style="border:none;border-top:1px solid #eee;margin:30px 0">
       <p style="color:#999;font-size:12px">You're receiving this because you created an account at {app_name}.</p>
