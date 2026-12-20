@@ -376,13 +376,21 @@
 <div id="exit-popup" class="fixed inset-0 bg-black/50 z-[100] flex items-center justify-center p-4" style="display:none">
     <div class="bg-white rounded-2xl max-w-md w-full p-8 relative shadow-2xl">
         <button onclick="document.getElementById('exit-popup').style.display='none';sessionStorage.setItem('ep','1')" class="absolute top-3 right-4 text-gray-400 hover:text-gray-600 text-2xl leading-none">&times;</button>
-        <div class="text-3xl mb-3">📊</div>
-        <h3 class="text-xl font-bold text-gray-900 mb-2">Free: Delivery Profitability Cheat Sheet</h3>
-        <p class="text-gray-600 text-sm mb-5">The exact formula to calculate your true margin on every DoorDash, Uber Eats &amp; Grubhub order. Used by 500+ restaurant owners.</p>
-        <form id="exit-form" class="space-y-3">
-            <input type="email" id="exit-email" required placeholder="you@restaurant.com" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none">
-            <button type="submit" class="w-full bg-brand-600 text-white py-3 rounded-lg font-semibold hover:bg-brand-700 transition">Get the free cheat sheet</button>
-        </form>
+        <div class="text-3xl mb-3">⏳</div>
+        <h3 class="text-xl font-bold text-gray-900 mb-2">Wait — before you go!</h3>
+        <p class="text-gray-600 text-sm mb-4">Get <strong>20% off your first month</strong> with our launch offer. Try DeliveryMargin free for 14 days, then upgrade with code:</p>
+        <div class="bg-amber-50 border border-amber-300 rounded-lg p-3 mb-4 text-center">
+            <span class="font-mono text-lg font-bold text-amber-900 tracking-widest cursor-pointer" onclick="navigator.clipboard.writeText('LAUNCH20');this.textContent='Copied!';setTimeout(()=>this.textContent='LAUNCH20',2000)">LAUNCH20</span>
+            <p class="text-xs text-amber-700 mt-1">Click to copy</p>
+        </div>
+        <a href="/register" class="block w-full bg-brand-600 text-white py-3 rounded-lg font-semibold hover:bg-brand-700 transition text-center">Start free trial →</a>
+        <div class="mt-4 pt-3 border-t border-gray-100">
+            <p class="text-xs text-gray-500 text-center mb-2">Or get our free guide by email:</p>
+            <form id="exit-form" class="flex gap-2">
+                <input type="email" id="exit-email" required placeholder="you@restaurant.com" class="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none text-sm">
+                <button type="submit" class="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg font-medium hover:bg-gray-200 transition text-sm">Send</button>
+            </form>
+        </div>
         <p class="text-xs text-gray-400 mt-3 text-center">No spam. Unsubscribe anytime.</p>
     </div>
 </div>

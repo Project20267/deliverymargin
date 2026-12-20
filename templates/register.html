@@ -1,12 +1,16 @@
 {% extends "base.html" %}
 {% block title %}Start Free Trial - DeliveryMargin{% endblock %}
 {% block content %}
-<div class="max-w-md mx-auto mt-16">
-    <div class="text-center mb-8">
+<div class="max-w-lg mx-auto mt-10 px-4">
+    <div class="text-center mb-6">
         <h1 class="text-3xl font-bold text-brand-700">DeliveryMargin</h1>
-        <p class="text-gray-500 mt-2">7-day free trial · No credit card required</p>
+        <p class="text-gray-500 mt-2">See your real profit on every delivery order</p>
+    </div>
+    <div class="bg-gradient-to-r from-amber-50 to-yellow-50 border border-amber-300 rounded-xl p-3 mb-4 text-center">
+        <p class="text-amber-900 text-sm font-semibold">🎉 Use code <span class="font-mono bg-amber-200/50 px-1.5 py-0.5 rounded tracking-wide cursor-pointer" onclick="navigator.clipboard.writeText('LAUNCH20');this.textContent='Copied!';setTimeout(()=>this.textContent='LAUNCH20',2000)">LAUNCH20</span> for 20% off when you upgrade</p>
     </div>
     <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-8">
+        <h2 class="text-xl font-semibold mb-6">Create your free account</h2>
         {% if error %}<div class="mb-4 p-3 bg-red-50 border border-red-200 text-red-700 text-sm rounded-lg">{{ error }}</div>{% endif %}
         <form action="/register" method="post" class="space-y-4">
             <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
@@ -23,9 +27,24 @@
                 <input type="password" name="password" required minlength="8" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-brand-500">
                 <p class="text-xs text-gray-400 mt-1">At least 8 characters</p>
             </div>
-            <button type="submit" class="w-full bg-brand-600 text-white py-2 px-4 rounded-lg hover:bg-brand-700 font-medium">Start free trial</button>
+            <button type="submit" class="w-full bg-brand-600 text-white py-3 px-4 rounded-lg hover:bg-brand-700 font-semibold text-lg shadow-sm">Start free trial →</button>
         </form>
+        <div class="mt-5 flex flex-col gap-2 text-xs text-gray-500">
+            <div class="flex items-center gap-2"><svg class="w-4 h-4 text-green-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>14-day free trial, no credit card required</div>
+            <div class="flex items-center gap-2"><svg class="w-4 h-4 text-green-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>Setup in under 5 minutes</div>
+            <div class="flex items-center gap-2"><svg class="w-4 h-4 text-green-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>Cancel anytime — no contracts</div>
+            <div class="flex items-center gap-2"><svg class="w-4 h-4 text-green-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>256-bit SSL encryption — your data is safe</div>
+        </div>
         <p class="text-center text-sm text-gray-500 mt-6">Already have an account? <a href="/login" class="text-brand-600 hover:text-brand-700 font-medium">Log in</a></p>
+    </div>
+    <div class="mt-6 bg-gray-50 rounded-xl p-5 border border-gray-200">
+        <p class="font-semibold text-gray-700 text-sm mb-3">What's included in your free trial:</p>
+        <ul class="space-y-2 text-sm text-gray-600">
+            <li class="flex gap-2">💰 <span>Delivery profit calculator</span></li>
+            <li class="flex gap-2">📊 <span>Platform commission tracker</span></li>
+            <li class="flex gap-2">🏷️ <span>Menu price optimizer</span></li>
+            <li class="flex gap-2">📈 <span>Order-level analytics</span></li>
+        </ul>
     </div>
 </div>
 {% endblock %}
