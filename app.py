@@ -735,7 +735,8 @@ async def cron_trial_emails(key: str = ""):
         for u in trial_users:
             if not u.trial_ends_at:
                 continue
-            days_left = (u.trial_ends_at - now).days
+            _te = u.trial_ends_at if u.trial_ends_at.tzinfo else u.trial_ends_at.replace(tzinfo=timezone.utc)
+            days_left = (_te - now).days
             name = u.restaurant_name or u.email
             if days_left == 2:
                 send_trial_ending_email(u.email, name, 2, "DeliveryMargin", _base)
