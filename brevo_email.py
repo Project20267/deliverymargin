@@ -128,7 +128,7 @@ def send_trial_reminder(to_email: str, app_name: str, app_url: str):
         Here's what other food service businesses discovered in their first week:
       </p>
       <ul style="color:#333;font-size:16px;line-height:1.8">
-        <li>Average savings found: <strong>$1,200/month</strong></li>
+        <li>Use code <strong>LAUNCH20</strong> for 20% off your first month</li>
         <li>Setup time: <strong>under 5 minutes</strong></li>
         <li>No credit card required</li>
       </ul>
@@ -213,7 +213,7 @@ def send_trial_ending_email(to_email: str, user_name: str, days_left: int, app_n
       <ul style="color:#333;font-size:16px;line-height:1.8">
         <li><strong>Keep all your data</strong> &mdash; everything you've entered stays safe</li>
         <li><strong>Unlock unlimited usage</strong> &mdash; no more trial limits</li>
-        <li><strong>Save money</strong> &mdash; our users save an average of $1,200/month</li>
+        <li><strong>Get 20% off</strong> &mdash; use code <strong>LAUNCH20</strong> for 20% off your first month</li>
       </ul>
       <div style="text-align:center;margin:30px 0">
         <a href="{app_url}/billing" style="background:#dc2626;color:#fff;padding:14px 28px;text-decoration:none;border-radius:8px;font-size:16px;font-weight:600">Subscribe Now</a>
