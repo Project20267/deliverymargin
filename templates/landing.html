@@ -447,5 +447,21 @@ document.getElementById('contact-form').addEventListener('submit',function(e){
 document.getElementById('menu-toggle').addEventListener('click',function(){document.getElementById('mobile-menu').classList.toggle('hidden');});
 document.querySelectorAll('#mobile-menu a').forEach(function(a){a.addEventListener('click',function(){document.getElementById('mobile-menu').classList.add('hidden');});});
 </script>
+<div id="social-toast" style="display:none;position:fixed;bottom:24px;left:24px;background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:12px 20px;box-shadow:0 4px 12px rgba(0,0,0,.1);z-index:50;font-size:14px;color:#374151;max-width:280px;animation:slideUp .4s ease">
+<strong style="color:#059669" id="toast-count"></strong>
+</div>
+<style>@keyframes slideUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}</style>
+<script>
+setTimeout(function(){
+  fetch('/api/social-proof').then(function(r){return r.json()}).then(function(d){
+    if(d.total_users>0){
+      var t=document.getElementById('social-toast');
+      t.innerHTML='<strong style="color:#059669">'+d.total_users+' restaurant'+(d.total_users>1?'s':'')+' signed up</strong> <span style="color:#6b7280">this month</span>';
+      t.style.display='block';
+      setTimeout(function(){t.style.display='none'},6000);
+    }
+  }).catch(function(){});
+},3000);
+</script>
 </body>
 </html>

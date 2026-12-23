@@ -703,6 +703,14 @@ async def api_contact(request: Request):
     return JSONResponse({"ok": True, "message": "Message sent! We'll get back to you soon."})
 
 
+@app.get("/api/social-proof")
+async def social_proof(db: Session = Depends(get_db)):
+    today = datetime.now(timezone.utc).date()
+    recent = db.query(func.count(User.id)).filter(User.created_at >= str(today - timedelta(days=7))).scalar() or 0
+    total = db.query(func.count(User.id)).scalar() or 0
+    return JSONResponse({"recent_signups": recent, "total_users": total})
+
+
 @app.get("/admin/stats")
 async def admin_stats(key: str = ""):
     if key != ADMIN_KEY:
