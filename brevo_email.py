@@ -182,9 +182,9 @@ def send_trial_onboarding(to_email: str, user_name: str, app_name: str, app_url:
       <h1 style="color:#1a1a1a;font-size:24px">Welcome to {app_name}, {html.escape(user_name)}!</h1>
       <p style="color:#333;font-size:16px;line-height:1.6">Your 7-day free trial is now active. Here's how to get the most out of it:</p>
       <div style="background:#f0fdf4;border-radius:12px;padding:20px;margin:20px 0">
-        <p style="color:#166534;font-size:15px;line-height:1.6;margin:0 0 12px"><strong>Step 1:</strong> Upload your first document or enter your data</p>
-        <p style="color:#166534;font-size:15px;line-height:1.6;margin:0 0 12px"><strong>Step 2:</strong> Let our AI analyze it (takes under 30 seconds)</p>
-        <p style="color:#166534;font-size:15px;line-height:1.6;margin:0"><strong>Step 3:</strong> Review insights and start saving money</p>
+        <p style="color:#166534;font-size:15px;line-height:1.6;margin:0 0 12px"><strong>Step 1:</strong> Enter your delivery orders from UberEats, DoorDash, or Grubhub</p>
+        <p style="color:#166534;font-size:15px;line-height:1.6;margin:0 0 12px"><strong>Step 2:</strong> See your real margin after platform fees and commissions</p>
+        <p style="color:#166534;font-size:15px;line-height:1.6;margin:0"><strong>Step 3:</strong> Find which orders actually make you money</p>
       </div>
       <div style="text-align:center;margin:30px 0">
         <a href="{app_url}" style="background:#16a34a;color:#fff;padding:14px 28px;text-decoration:none;border-radius:8px;font-size:16px;font-weight:600">Go to My Dashboard</a>
