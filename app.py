@@ -703,6 +703,23 @@ async def api_contact(request: Request):
     return JSONResponse({"ok": True, "message": "Message sent! We'll get back to you soon."})
 
 
+@app.get("/unsubscribe")
+async def unsubscribe_page(request: Request, email: str = "", db: Session = Depends(get_db)):
+    from models import Unsubscribe
+    if email:
+        existing = db.query(Unsubscribe).filter(Unsubscribe.email == email).first()
+        if not existing:
+            db.add(Unsubscribe(email=email))
+            db.commit()
+    return HTMLResponse("""<!DOCTYPE html><html><head><title>Unsubscribed</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{font-family:Arial,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;background:#f9fafb}
+.card{background:#fff;border-radius:12px;padding:40px;max-width:420px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+h1{font-size:24px;color:#111}p{color:#666;line-height:1.6}</style></head>
+<body><div class="card"><h1>You've been unsubscribed</h1>
+<p>Your email has been removed from our mailing list. You won't receive any more emails from us.</p>
+</div></body></html>""")
+
 @app.get("/api/social-proof")
 async def social_proof(db: Session = Depends(get_db)):
     today = datetime.now(timezone.utc).date()

@@ -108,3 +108,10 @@ class Subscriber(Base):
     email = Column(String(255), unique=True, nullable=False)
     source = Column(String(100), default="landing")
     subscribed_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
+
+
+class Unsubscribe(Base):
+    __tablename__ = "dm_unsubscribes"
+    id = Column(Integer, primary_key=True, index=True)
+    email = Column(String(255), unique=True, nullable=False, index=True)
+    unsubscribed_at = Column(DateTime, default=datetime.datetime.utcnow)
